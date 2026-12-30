@@ -1,5 +1,7 @@
 package com.markshare.fragments
 
+import com.google.android.material.bottomsheet.BottomSheetDialog
+
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.ContentValues
@@ -133,6 +135,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             btnSettings.setOnClickListener {
                 startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
             }
+            btnQuickSettings.setOnClickListener { showQuickSettings() }
             btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
             btnZoomOne.setOnClickListener { setZoomRatio(1f) }
             btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
@@ -273,6 +276,67 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             }
         }, ContextCompat.getMainExecutor(requireContext()))
     }
+
+    private fun showQuickSettings() {
+        val dialog = BottomSheetDialog(requireContext())
+        val root = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(28))
+            setBackgroundColor(android.graphics.Color.rgb(18, 18, 18))
+        }
+        root.addView(android.widget.TextView(requireContext()).apply {
+            text = "Pengaturan cepat video"
+            textSize = 18f
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(0, 0, 0, dp(16))
+        })
+        val row = android.widget.HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val items = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+        }
+        fun addItem(title: String, subtitle: String, action: () -> Unit) {
+            val tile = android.widget.LinearLayout(requireContext()).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(android.graphics.Color.rgb(42, 42, 42))
+                    cornerRadius = dp(16).toFloat()
+                }
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener { dialog.dismiss(); action() }
+            }
+            tile.addView(android.widget.TextView(requireContext()).apply {
+                text = title
+                textSize = 14f
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+            })
+            tile.addView(android.widget.TextView(requireContext()).apply {
+                text = subtitle
+                textSize = 11f
+                setTextColor(android.graphics.Color.LTGRAY)
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(5), 0, 0)
+            })
+            val params = android.widget.LinearLayout.LayoutParams(dp(104), dp(82))
+            params.marginEnd = dp(8)
+            items.addView(tile, params)
+        }
+        addItem("Flash", if (isTorchOn) "Aktif" else "Nonaktif") { binding.btnFlash.performClick() }
+        addItem("Garis kisi", if (hasGrid) "Aktif" else "Nonaktif") { binding.btnGrid.performClick() }
+        addItem("Ganti kamera", "Depan / Belakang") { binding.btnSwitchCamera.performClick() }
+        addItem("Zoom 1x", "Standar") { setZoomRatio(1f) }
+        addItem("Zoom 2x", "Perbesar") { setZoomRatio(2f) }
+        row.addView(items)
+        root.addView(row)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun setZoomRatio(requestedRatio: Float) {
         val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
