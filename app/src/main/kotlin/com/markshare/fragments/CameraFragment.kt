@@ -54,6 +54,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
     private var preview: Preview? = null
     private var cameraProvider: ProcessCameraProvider? = null
+    private var camera: Camera? = null
     private var imageCapture: ImageCapture? = null
     private var imageAnalyzer: ImageAnalysis? = null
 
@@ -126,6 +127,13 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             })
 
             btnTakePicture.setOnClickListener { takePicture() }
+            btnModePhoto.setOnClickListener { }
+            btnModeVideo.setOnClickListener {
+                Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
+            }
+            btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
+            btnZoomOne.setOnClickListener { setZoomRatio(1f) }
+            btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             btnTimer.setOnClickListener { selectTimer() }
@@ -442,6 +450,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                 imageCapture, // image capture use case
                 imageAnalyzer, // image analyzer use case
             ).run {
+                camera = this
                 // Init camera exposure control
                 cameraInfo.exposureState.run {
                     val lower = exposureCompensationRange.lower
@@ -465,6 +474,12 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         } catch (e: Exception) {
             Log.e(TAG, "Failed to bind use cases", e)
         }
+    }
+
+    private fun setZoomRatio(requestedRatio: Float) {
+        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
+        val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
+        camera?.cameraControl?.setZoomRatio(ratio)
     }
 
     /**
