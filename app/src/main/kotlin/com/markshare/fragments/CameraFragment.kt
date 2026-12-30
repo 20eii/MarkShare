@@ -128,6 +128,9 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
             btnTakePicture.setOnClickListener { takePicture() }
             btnModePhoto.setOnClickListener { }
+            btnSettings.setOnClickListener {
+                startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
+            }
             btnModeVideo.setOnClickListener {
                 Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
             }
@@ -163,11 +166,22 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (view != null) {
+            hasGrid = prefs.getBoolean(KEY_GRID, false)
+            hasHdr = prefs.getBoolean(KEY_HDR, false)
+            initViews()
+            if (cameraProvider != null) startCamera()
+        }
+    }
+
     /**
      * Create some initial states
      * */
     private fun initViews() {
         binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
+        binding.btnHdr.setImageResource(if (hasHdr) R.drawable.ic_hdr_on else R.drawable.ic_hdr_off)
         binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
         adjustInsets()
     }
