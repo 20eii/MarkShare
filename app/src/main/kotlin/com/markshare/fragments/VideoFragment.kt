@@ -126,6 +126,13 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                     displayManager.unregisterDisplayListener(displayListener)
             })
             binding.btnRecordVideo.setOnClickListener { recordVideo() }
+            btnModePhoto.setOnClickListener {
+                Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
+            }
+            btnModeVideo.setOnClickListener { }
+            btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
+            btnZoomOne.setOnClickListener { setZoomRatio(1f) }
+            btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             btnGrid.setOnClickListener { toggleGrid() }
@@ -252,6 +259,12 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                 Log.e(TAG, "Failed to bind use cases", e)
             }
         }, ContextCompat.getMainExecutor(requireContext()))
+    }
+
+    private fun setZoomRatio(requestedRatio: Float) {
+        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
+        val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
+        camera?.cameraControl?.setZoomRatio(ratio)
     }
 
     /**
