@@ -465,6 +465,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                 imageAnalyzer, // image analyzer use case
             ).run {
                 camera = this
+                updateZoomUi()
                 // Init camera exposure control
                 cameraInfo.exposureState.run {
                     val lower = exposureCompensationRange.lower
@@ -494,11 +495,19 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
         val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
         camera?.cameraControl?.setZoomRatio(ratio)
-        binding.btnZoomWide.isSelected = kotlin.math.abs(ratio - 0.6f) < 0.18f
+        updateZoomUi(ratio)
+    }
+
+    private fun updateZoomUi(currentRatio: Float? = camera?.cameraInfo?.zoomState?.value?.zoomRatio) {
+        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
+        binding.btnZoomWide.visibility =
+            if (zoomState.minZoomRatio < 0.9f) View.VISIBLE else View.GONE
+        val ratio = currentRatio ?: zoomState.zoomRatio
+        binding.btnZoomWide.isSelected =
+            zoomState.minZoomRatio < 0.9f && kotlin.math.abs(ratio - zoomState.minZoomRatio) < 0.18f
         binding.btnZoomOne.isSelected = kotlin.math.abs(ratio - 1f) < 0.25f
         binding.btnZoomTwo.isSelected = kotlin.math.abs(ratio - 2f) < 0.35f
     }
-
     /**
      *  Detecting the most suitable aspect ratio for current dimensions
      *
