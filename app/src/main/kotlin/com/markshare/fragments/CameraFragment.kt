@@ -30,11 +30,11 @@ import coil.load
 import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
-import com.robertlevonyan.demo.camerax.R
-import com.robertlevonyan.demo.camerax.analyzer.LuminosityAnalyzer
-import com.robertlevonyan.demo.camerax.databinding.FragmentCameraBinding
-import com.robertlevonyan.demo.camerax.enums.CameraTimer
-import com.robertlevonyan.demo.camerax.utils.*
+import com.markshare.R
+import com.markshare.analyzer.LuminosityAnalyzer
+import com.markshare.databinding.FragmentCameraBinding
+import com.markshare.enums.CameraTimer
+import com.markshare.utils.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
