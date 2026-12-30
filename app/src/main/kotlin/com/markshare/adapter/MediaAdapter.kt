@@ -7,12 +7,9 @@ import android.widget.ImageView
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import com.robertlevonyan.demo.camerax.R
-import com.robertlevonyan.demo.camerax.utils.layoutInflater
+import com.markshare.R
+import com.markshare.utils.layoutInflater
 
-/**
- * This is an adapter to preview taken photos or videos
- * */
 class MediaAdapter(
     private val onItemClick: (Boolean, Uri) -> Unit,
     private val onDeleteClick: (Boolean, Uri) -> Unit,
@@ -25,9 +22,7 @@ class MediaAdapter(
     }
 
     fun shareImage(currentPage: Int, action: (Media) -> Unit) {
-        if (currentPage < itemCount) {
-            action(getItem(currentPage))
-        }
+        if (currentPage < itemCount) action(getItem(currentPage))
     }
 
     fun deleteImage(currentPage: Int) {
@@ -36,7 +31,7 @@ class MediaAdapter(
             val allMedia = currentList.toMutableList()
             allMedia.removeAt(currentPage)
             submitList(allMedia)
-            onDeleteClick(allMedia.size == 0, media.uri)
+            onDeleteClick(allMedia.isEmpty(), media.uri)
         }
     }
 
