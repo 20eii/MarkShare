@@ -9,7 +9,7 @@
         android:id="@+id/cameraFragment"
         android:name="com.markshare.fragments.CameraFragment"
         android:label="fragment_camera"
-        tools:layout="@layout/fragment_camera" >
+        tools:layout="@layout/fragment_camera">
         <action
             android:id="@+id/action_camera_to_preview"
             app:destination="@id/previewFragment"
@@ -29,16 +29,18 @@
             app:popUpTo="@+id/nav_host"
             app:popUpToInclusive="true" />
     </fragment>
+
     <fragment
         android:id="@+id/previewFragment"
-        android:name="com.rmarkshare.fragments.PreviewFragment"
+        android:name="com.markshare.fragments.PreviewFragment"
         android:label="fragment_preview"
         tools:layout="@layout/fragment_preview" />
+
     <fragment
         android:id="@+id/videoFragment"
         android:name="com.markshare.fragments.VideoFragment"
         android:label="fragment_video"
-        tools:layout="@layout/fragment_video" >
+        tools:layout="@layout/fragment_video">
         <action
             android:id="@+id/action_video_to_preview"
             app:destination="@id/previewFragment"
