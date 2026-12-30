@@ -277,6 +277,9 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
         val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
         camera?.cameraControl?.setZoomRatio(ratio)
+        binding.btnZoomWide.isSelected = kotlin.math.abs(ratio - 0.6f) < 0.18f
+        binding.btnZoomOne.isSelected = kotlin.math.abs(ratio - 1f) < 0.25f
+        binding.btnZoomTwo.isSelected = kotlin.math.abs(ratio - 2f) < 0.35f
     }
 
     /**
