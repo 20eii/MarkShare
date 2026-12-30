@@ -1,5 +1,7 @@
 package com.markshare.fragments
 
+import com.google.android.material.bottomsheet.BottomSheetDialog
+
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
@@ -131,6 +133,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnSettings.setOnClickListener {
                 startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
             }
+            btnQuickSettings.setOnClickListener { showQuickSettings() }
             btnModeVideo.setOnClickListener {
                 Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
             }
@@ -490,6 +493,67 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             Log.e(TAG, "Failed to bind use cases", e)
         }
     }
+
+    private fun showQuickSettings() {
+        val dialog = BottomSheetDialog(requireContext())
+        val root = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(28))
+            setBackgroundColor(android.graphics.Color.rgb(18, 18, 18))
+        }
+        root.addView(android.widget.TextView(requireContext()).apply {
+            text = "Pengaturan cepat"
+            textSize = 18f
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(0, 0, 0, dp(16))
+        })
+        val row = android.widget.HorizontalScrollView(requireContext()).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val items = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+        }
+        fun addItem(title: String, subtitle: String, action: () -> Unit) {
+            val tile = android.widget.LinearLayout(requireContext()).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(android.graphics.Color.rgb(42, 42, 42))
+                    cornerRadius = dp(16).toFloat()
+                }
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener { dialog.dismiss(); action() }
+            }
+            tile.addView(android.widget.TextView(requireContext()).apply {
+                text = title
+                textSize = 14f
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+            })
+            tile.addView(android.widget.TextView(requireContext()).apply {
+                text = subtitle
+                textSize = 11f
+                setTextColor(android.graphics.Color.LTGRAY)
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(5), 0, 0)
+            })
+            val params = android.widget.LinearLayout.LayoutParams(dp(104), dp(82))
+            params.marginEnd = dp(8)
+            items.addView(tile, params)
+        }
+        addItem("Timer", "Off / 3 / 10 dtk") { binding.btnTimer.performClick() }
+        addItem("Flash", "Off / Auto / On") { binding.btnFlash.performClick() }
+        addItem("Garis kisi", if (hasGrid) "Aktif" else "Nonaktif") { binding.btnGrid.performClick() }
+        addItem("HDR", if (hasHdr) "Aktif" else "Nonaktif") { binding.btnHdr.performClick() }
+        addItem("Exposure", "Kompensasi") { binding.btnExposure.performClick() }
+        row.addView(items)
+        root.addView(row)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun setZoomRatio(requestedRatio: Float) {
         val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
