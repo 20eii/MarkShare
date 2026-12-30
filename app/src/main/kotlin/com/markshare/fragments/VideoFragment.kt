@@ -130,6 +130,9 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                 Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
             }
             btnModeVideo.setOnClickListener { }
+            btnSettings.setOnClickListener {
+                startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
+            }
             btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
             btnZoomOne.setOnClickListener { setZoomRatio(1f) }
             btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
@@ -150,6 +153,15 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                 if (gestureDetectorCompat.onTouchEvent(motionEvent)) return@setOnTouchListener false
                 return@setOnTouchListener true
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (view != null) {
+            hasGrid = prefs.getBoolean(KEY_GRID, false)
+            binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
+            binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
         }
     }
 
