@@ -30,9 +30,9 @@ import coil.load
 import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
-import com.robertlevonyan.demo.camerax.R
-import com.robertlevonyan.demo.camerax.databinding.FragmentVideoBinding
-import com.robertlevonyan.demo.camerax.utils.*
+import com.markshare.R
+import com.markshare.databinding.FragmentVideoBinding
+import com.markshare.utils.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.math.abs
