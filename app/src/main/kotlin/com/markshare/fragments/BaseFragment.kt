@@ -19,8 +19,8 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.snackbar.Snackbar
-import com.robertlevonyan.demo.camerax.R
-import com.robertlevonyan.demo.camerax.adapter.Media
+import com.markshare.R
+import com.markshare.adapter.Media
 import java.io.File
 
 /**Parent class of all the fragments in this project*/
