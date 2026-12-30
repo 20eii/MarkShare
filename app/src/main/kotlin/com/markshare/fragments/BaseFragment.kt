@@ -39,18 +39,6 @@ abstract class BaseFragment<B : ViewBinding>(private val fragmentLayout: Int) : 
         }
     }
 
-    // Keep showing media saved by earlier CameraXDemo builds.
-    private val legacyOutputDirectory: String by lazy {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            "${Environment.DIRECTORY_DCIM}/CameraXDemo/"
-        } else {
-            "${requireContext().getExternalFilesDir(Environment.DIRECTORY_DCIM)}/CameraXDemo/"
-        }
-    }
-
-    private fun isAppMediaPath(path: String?): Boolean =
-        path == outputDirectory || path == legacyOutputDirectory
-
     // The permissions we need for the app to work properly
     private val permissions = mutableListOf(
         Manifest.permission.CAMERA,
@@ -130,7 +118,7 @@ abstract class BaseFragment<B : ViewBinding>(private val fragmentLayout: Int) : 
 
                 val contentUri: Uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
 
-                if (isAppMediaPath(path)) {
+                if (path == outputDirectory) {
                     items.add(Media(contentUri, true, date))
                 }
             }
@@ -158,7 +146,7 @@ abstract class BaseFragment<B : ViewBinding>(private val fragmentLayout: Int) : 
 
                 val contentUri: Uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
 
-                if (isAppMediaPath(path)) {
+                if (path == outputDirectory) {
                     items.add(Media(contentUri, false, date))
                 }
             }
@@ -169,12 +157,10 @@ abstract class BaseFragment<B : ViewBinding>(private val fragmentLayout: Int) : 
     private fun getMediaQMinus(): List<Media> {
         val items = mutableListOf<Media>()
 
-        listOf(outputDirectory, legacyOutputDirectory).forEach { directory ->
-            File(directory).listFiles()?.forEach {
-                val authority = requireContext().applicationContext.packageName + ".provider"
-                val mediaUri = FileProvider.getUriForFile(requireContext(), authority, it)
-                items.add(Media(mediaUri, it.extension.equals("mp4", ignoreCase = true), it.lastModified()))
-            }
+        File(outputDirectory).listFiles()?.forEach {
+            val authority = requireContext().applicationContext.packageName + ".provider"
+            val mediaUri = FileProvider.getUriForFile(requireContext(), authority, it)
+            items.add(Media(mediaUri, it.extension.equals("mp4", ignoreCase = true), it.lastModified()))
         }
 
         return items
