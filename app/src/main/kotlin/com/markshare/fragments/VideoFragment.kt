@@ -284,7 +284,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             animateRecord.cancel()
             recording?.stop()
         }
-        val name = "CameraX-recording-${System.currentTimeMillis()}.mp4"
+        val name = "MarkShare-${System.currentTimeMillis()}.mp4"
         val contentValues = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
