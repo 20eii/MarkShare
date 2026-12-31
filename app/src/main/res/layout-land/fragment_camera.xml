@@ -502,56 +502,7 @@
             android:background="@drawable/bg_zoom_selector" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="1x" android:textColor="@android:color/white" android:textStyle="bold" android:textSize="13sp" android:clickable="true" android:focusable="true"/>
         <TextView android:id="@+id/btnZoomTwo" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="2x" android:textColor="@android:color/white" android:textSize="13sp" android:clickable="true" android:focusable="true"/>
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/modeSelector"
-        android:layout_width="wrap_content"
-        android:layout_height="46dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:background="#E6000000"
-        android:elevation="4dp"
-        android:layout_marginBottom="58dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-        <TextView
-            android:id="@+id/btnModePhoto"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:minWidth="78dp"
-            android:gravity="center"
-            android:text="FOTO"
-            android:textColor="#FFD36A"
-            android:textStyle="bold"
-            android:textSize="12sp"
-            android:clickable="true"
-            android:focusable="true"/>
-        <TextView
-            android:id="@+id/btnModeVideo"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:minWidth="78dp"
-            android:gravity="center"
-            android:text="VIDEO"
-            android:textColor="@android:color/white"
-            android:textStyle="normal"
-            android:textSize="12sp"
-            android:clickable="true"
-            android:focusable="true"/>
-        <TextView
-            android:id="@+id/btnModeMore"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:minWidth="78dp"
-            android:gravity="center"
-            android:text="LAINNYA"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            android:clickable="true"
-            android:focusable="true"/>
-    </LinearLayout>
+    
     <ImageButton
         android:id="@+id/btnSettings"
         android:layout_width="42dp"
