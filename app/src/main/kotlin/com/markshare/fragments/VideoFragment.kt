@@ -132,6 +132,11 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                 Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
             }
             btnModeVideo.setOnClickListener { }
+            btnModeMore.setOnClickListener {
+                CameraModeSheet.show(this, "video") { mode ->
+                    if (mode == "photo") Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
+                }
+            }
             btnSettings.setOnClickListener {
                 startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
             }
