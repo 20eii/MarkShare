@@ -45,9 +45,9 @@
         android:elevation="1dp"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_no_picture"
-        app:layout_constraintBottom_toTopOf="@id/btnFlash"
+        app:layout_constraintBottom_toTopOf="@id/btnRecordVideo"
         app:layout_constraintEnd_toEndOf="@id/btnRecordVideo"
-       
+        app:layout_constraintStart_toStartOf="@id/btnRecordVideo"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
@@ -61,8 +61,8 @@
         android:src="@drawable/ic_outline_camera_front"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/btnRecordVideo"
-       
-        app:layout_constraintTop_toBottomOf="@id/btnGrid" />
+        app:layout_constraintStart_toStartOf="@id/btnRecordVideo"
+        app:layout_constraintTop_toBottomOf="@id/btnRecordVideo" />
 
     <View
         android:id="@+id/viewBg2"
@@ -86,13 +86,13 @@
         android:scaleType="centerInside"
         android:src="@drawable/ic_grid_off"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/btnFlash"
-        app:layout_constraintStart_toStartOf="@id/btnFlash"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
        
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintBottom_toTopOf="@id/btnFlash"
         android:layout_marginBottom="2dp"
-        app:layout_constraintVertical_chainStyle="packed"
-        />
+        app:layout_constraintVertical_chainStyle="packed" />
 
     <ImageButton
         android:id="@+id/btnFlash"
@@ -104,9 +104,11 @@
         android:scaleType="centerInside"
         android:src="@drawable/ic_flash_off"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+       
         app:layout_constraintTop_toTopOf="parent"
        
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnGrid"
         android:layout_marginTop="2dp" />
 
     <View
