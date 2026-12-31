@@ -174,23 +174,24 @@
     <LinearLayout
         android:id="@+id/modeSelector"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
+        android:layout_height="54dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:background="@android:color/transparent"
-        android:elevation="0dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:background="#D9101115"
+        android:elevation="8dp"
         android:layout_marginBottom="58dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
         <ImageButton
             android:id="@+id/btnSettings"
-            android:layout_width="34dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:padding="11dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_settings"
             android:contentDescription="Pengaturan kamera"/>
         <TextView
@@ -202,9 +203,11 @@
             android:text="FOTO"
             android:textColor="@android:color/white"
             android:textStyle="normal"
-            android:textSize="12sp"
+            android:textSize="13sp"
+            android:letterSpacing="0.04"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Mode Foto"/>
         <TextView
             android:id="@+id/btnModeVideo"
             android:layout_width="wrap_content"
@@ -214,9 +217,11 @@
             android:text="VIDEO"
             android:textColor="#FFD36A"
             android:textStyle="bold"
-            android:textSize="12sp"
+            android:textSize="13sp"
+            android:letterSpacing="0.04"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Mode Video"/>
         <TextView
             android:id="@+id/btnModeMore"
             android:layout_width="wrap_content"
@@ -226,14 +231,17 @@
             android:text="LAINNYA"
             android:textColor="@android:color/white"
             android:textSize="12sp"
+            android:letterSpacing="0.02"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Mode lainnya"/>
         <ImageButton
             android:id="@+id/btnQuickSettings"
-            android:layout_width="34dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:padding="11dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_tune"
             android:contentDescription="Pengaturan cepat"/>
     </LinearLayout>
