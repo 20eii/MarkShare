@@ -189,14 +189,20 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun adjustInsets() {
         activity?.window?.fitSystemWindows()
         binding.btnRecordVideo.onWindowInsets { view, windowInsets ->
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.bottomMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                view.bottomMargin = systemBars.bottom
             } else {
-                view.endMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).right
+                view.endMargin = max(systemBars.left, systemBars.right)
             }
         }
         binding.btnFlash.onWindowInsets { view, windowInsets ->
-            view.topMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                view.topMargin = systemBars.top
+            } else {
+                view.startMargin = max(systemBars.left, systemBars.right)
+            }
         }
     }
 
