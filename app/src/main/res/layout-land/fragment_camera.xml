@@ -50,7 +50,7 @@
         android:src="@drawable/ic_no_picture"
         app:layout_constraintBottom_toTopOf="@id/btnTakePicture"
         app:layout_constraintEnd_toEndOf="@id/btnTakePicture"
-        app:layout_constraintStart_toStartOf="@id/btnTakePicture"
+       
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ContentDescription" />
 
@@ -64,7 +64,7 @@
         android:src="@drawable/ic_outline_camera_front"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/btnTakePicture"
-        app:layout_constraintStart_toStartOf="@id/btnTakePicture"
+       
         app:layout_constraintTop_toBottomOf="@id/btnTakePicture"
         tools:ignore="ContentDescription" />
 
@@ -77,7 +77,7 @@
         android:elevation="1dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/btnFlash"
-        app:layout_constraintStart_toStartOf="parent"
+       
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
@@ -90,9 +90,10 @@
         android:scaleType="centerInside"
         android:src="@drawable/ic_timer_off"
         app:layout_constraintBottom_toTopOf="@+id/btnGrid"
-        app:layout_constraintStart_toStartOf="parent"
+       
         app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginBottom="2dp" />
 
     <ImageButton
         android:id="@+id/btnGrid"
@@ -106,7 +107,8 @@
         app:layout_constraintBottom_toTopOf="@+id/btnFlash"
         app:layout_constraintStart_toStartOf="@id/btnTimer"
         app:layout_constraintTop_toBottomOf="@+id/btnTimer"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginTop="2dp" />
 
     <ImageButton
         android:id="@+id/btnFlash"
