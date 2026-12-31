@@ -89,7 +89,7 @@
         android:padding="@dimen/half_margin"
         android:scaleType="centerInside"
         android:src="@drawable/ic_timer_off"
-        app:layout_constraintEnd_toStartOf=\"@id/btnGrid\"
+        app:layout_constraintEnd_toStartOf="@id/btnGrid"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="4dp"
         tools:ignore="ContentDescription" />
@@ -103,7 +103,7 @@
         android:padding="@dimen/half_margin"
         android:scaleType="centerInside"
         android:src="@drawable/ic_grid_off"
-        app:layout_constraintEnd_toStartOf=\"@id/btnFlash\"
+        app:layout_constraintEnd_toStartOf="@id/btnFlash"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="4dp"
         tools:ignore="ContentDescription" />
@@ -117,7 +117,7 @@
         android:padding="@dimen/half_margin"
         android:scaleType="centerInside"
         android:src="@drawable/ic_flash_off"
-        app:layout_constraintEnd_toStartOf=\"@id/btnHdr\"
+        app:layout_constraintEnd_toStartOf="@id/btnHdr"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="4dp"
         tools:ignore="ContentDescription" />
@@ -131,7 +131,7 @@
         android:padding="@dimen/half_margin"
         android:scaleType="centerInside"
         android:src="@drawable/ic_hdr_off"
-        app:layout_constraintEnd_toStartOf=\"@id/btnExposure\"
+        app:layout_constraintEnd_toStartOf="@id/btnExposure"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="4dp"
         tools:ignore="ContentDescription" />
@@ -145,7 +145,7 @@
         android:padding="@dimen/half_margin"
         android:scaleType="centerInside"
         android:src="@drawable/ic_exposure"
-        app:layout_constraintEnd_toEndOf=\"parent\"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="12dp"
         tools:ignore="ContentDescription" />
