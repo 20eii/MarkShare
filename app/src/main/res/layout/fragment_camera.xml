@@ -427,76 +427,9 @@
             android:contentDescription="Pengaturan cepat"/>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/llFlashOptions"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@android:color/black"
-        android:elevation="3dp"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/fab_margin"
-        android:paddingTop="@dimen/double_margin"
-        android:paddingEnd="@dimen/fab_margin"
-        android:paddingBottom="@dimen/fab_margin"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    
 
-        <ImageButton
-            android:id="@+id/btnFlashOff"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/button_size_small"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_flash_off"
-            tools:ignore="ContentDescription" />
-
-        <ImageButton
-            android:id="@+id/btnFlashAuto"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/button_size_small"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_flash_auto"
-            tools:ignore="ContentDescription" />
-
-        <ImageButton
-            android:id="@+id/btnFlashOn"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/button_size_small"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_flash_on"
-            tools:ignore="ContentDescription" />
-    </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/flExposure"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:elevation="3dp"
-        android:orientation="horizontal"
-        android:padding="@dimen/double_margin"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderExposure"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_margin="@dimen/fab_margin"
-            android:background="@drawable/bg_options"
-            android:paddingHorizontal="@dimen/fab_margin"
-            android:paddingVertical="@dimen/double_margin"
-            android:progressBackgroundTint="@android:color/white"
-            app:haloColor="@color/colorAccent"
-            app:thumbColor="@color/colorAccent" />
-    </FrameLayout>
+    
 
     <TextView
         android:id="@+id/tvCountDown"
@@ -511,26 +444,7 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:text="0" />
 
-    <LinearLayout
-        android:id="@+id/zoomSelector"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:paddingHorizontal="6dp"
-        android:background="@drawable/bg_options"
-        android:elevation="5dp"
-        app:layout_constraintBottom_toTopOf="@id/btnTakePicture"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="88dp">
-        <TextView android:id="@+id/btnZoomWide"
-            android:background="@drawable/bg_zoom_selector" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="0.6x" android:textColor="@android:color/white" android:textSize="13sp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/btnZoomOne"
-            android:background="@drawable/bg_zoom_selector" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="1x" android:textColor="@android:color/white" android:textStyle="bold" android:textSize="13sp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/btnZoomTwo"
-            android:background="@drawable/bg_zoom_selector" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="2x" android:textColor="@android:color/white" android:textSize="13sp" android:clickable="true" android:focusable="true"/>
-    </LinearLayout>
+    
     
     
     
