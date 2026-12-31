@@ -131,7 +131,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnTakePicture.setOnClickListener { takePicture() }
             btnModePhoto.setOnClickListener { }
             btnModeMore.setOnClickListener {
-                CameraModeSheet.show(this, "photo") { mode ->
+                CameraModeSheet.show(this@CameraFragment, "photo") { mode ->
                     if (mode == "video") Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
                 }
             }
