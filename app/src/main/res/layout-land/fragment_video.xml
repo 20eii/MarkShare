@@ -45,9 +45,9 @@
         android:elevation="1dp"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_no_picture"
-        app:layout_constraintBottom_toTopOf="@id/btnRecordVideo"
+        app:layout_constraintBottom_toTopOf="@id/btnFlash"
         app:layout_constraintEnd_toEndOf="@id/btnRecordVideo"
-        app:layout_constraintStart_toStartOf="@id/btnRecordVideo"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
@@ -62,7 +62,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/btnRecordVideo"
         app:layout_constraintStart_toStartOf="@id/btnRecordVideo"
-        app:layout_constraintTop_toBottomOf="@id/btnRecordVideo" />
+        app:layout_constraintTop_toBottomOf="@id/btnGrid" />
 
     <View
         android:id="@+id/viewBg2"
@@ -89,7 +89,8 @@
         app:layout_constraintEnd_toEndOf="@id/btnFlash"
         app:layout_constraintStart_toStartOf="@id/btnFlash"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.3" />
+       
+        android:layout_marginBottom="2dp" />
 
     <ImageButton
         android:id="@+id/btnFlash"
@@ -103,7 +104,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.7" />
+       
+        android:layout_marginTop="2dp" />
 
     <View
         android:id="@+id/gridVertical1"
