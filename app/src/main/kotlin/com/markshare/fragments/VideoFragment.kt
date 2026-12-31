@@ -1,7 +1,5 @@
 package com.markshare.fragments
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.ContentValues
@@ -128,22 +126,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                     displayManager.unregisterDisplayListener(displayListener)
             })
             binding.btnRecordVideo.setOnClickListener { recordVideo() }
-            btnModePhoto.setOnClickListener {
-                Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
-            }
-            btnModeVideo.setOnClickListener { }
-            btnModeMore.setOnClickListener {
-                CameraModeSheet.show(this@VideoFragment, "video") { mode ->
-                    if (mode == "photo") Navigation.findNavController(view).navigate(R.id.action_video_to_camera)
-                }
-            }
-            btnSettings.setOnClickListener {
-                startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
-            }
-            btnQuickSettings.setOnClickListener { showQuickSettings() }
-            btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
-            btnZoomOne.setOnClickListener { setZoomRatio(1f) }
-            btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             btnGrid.setOnClickListener { toggleGrid() }
@@ -164,15 +146,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (view != null) {
-            hasGrid = prefs.getBoolean(KEY_GRID, false)
-            binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
-            binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
-        }
-    }
-
     /**
      * Create some initial states
      * */
@@ -189,20 +162,14 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun adjustInsets() {
         activity?.window?.fitSystemWindows()
         binding.btnRecordVideo.onWindowInsets { view, windowInsets ->
-            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.bottomMargin = systemBars.bottom
+                view.bottomMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             } else {
-                view.endMargin = max(systemBars.left, systemBars.right)
+                view.endMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).right
             }
         }
         binding.btnFlash.onWindowInsets { view, windowInsets ->
-            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.topMargin = systemBars.top
-            } else {
-                view.startMargin = max(systemBars.left, systemBars.right)
-            }
+            view.topMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
         }
     }
 
@@ -278,7 +245,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                     preview, // camera preview use case
                     videoCapture, // video capture use case
                 )
-                updateZoomUi()
 
                 // Attach the viewfinder's surface provider to preview use case
                 preview?.setSurfaceProvider(viewFinder.surfaceProvider)
@@ -288,84 +254,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         }, ContextCompat.getMainExecutor(requireContext()))
     }
 
-    private fun showQuickSettings() {
-        val dialog = BottomSheetDialog(requireContext())
-        val root = android.widget.LinearLayout(requireContext()).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(28))
-            setBackgroundColor(android.graphics.Color.rgb(18, 18, 18))
-        }
-        root.addView(android.widget.TextView(requireContext()).apply {
-            text = "Pengaturan cepat video"
-            textSize = 18f
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 0, 0, dp(16))
-        })
-        val row = android.widget.HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-        }
-        val items = android.widget.LinearLayout(requireContext()).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
-        }
-        fun addItem(title: String, subtitle: String, action: () -> Unit) {
-            val tile = android.widget.LinearLayout(requireContext()).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(android.graphics.Color.rgb(42, 42, 42))
-                    cornerRadius = dp(16).toFloat()
-                }
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                setOnClickListener { dialog.dismiss(); action() }
-            }
-            tile.addView(android.widget.TextView(requireContext()).apply {
-                text = title
-                textSize = 14f
-                setTextColor(android.graphics.Color.WHITE)
-                gravity = android.view.Gravity.CENTER
-            })
-            tile.addView(android.widget.TextView(requireContext()).apply {
-                text = subtitle
-                textSize = 11f
-                setTextColor(android.graphics.Color.LTGRAY)
-                gravity = android.view.Gravity.CENTER
-                setPadding(0, dp(5), 0, 0)
-            })
-            val params = android.widget.LinearLayout.LayoutParams(dp(104), dp(82))
-            params.marginEnd = dp(8)
-            items.addView(tile, params)
-        }
-        addItem("Flash", if (isTorchOn) "Aktif" else "Nonaktif") { binding.btnFlash.performClick() }
-        addItem("Garis kisi", if (hasGrid) "Aktif" else "Nonaktif") { binding.btnGrid.performClick() }
-        addItem("Ganti kamera", "Depan / Belakang") { binding.btnSwitchCamera.performClick() }
-        addItem("Zoom 1x", "Standar") { setZoomRatio(1f) }
-        addItem("Zoom 2x", "Perbesar") { setZoomRatio(2f) }
-        row.addView(items)
-        root.addView(row)
-        dialog.setContentView(root)
-        dialog.show()
-    }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
-
-    private fun setZoomRatio(requestedRatio: Float) {
-        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
-        val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
-        camera?.cameraControl?.setZoomRatio(ratio)
-        updateZoomUi(ratio)
-    }
-
-    private fun updateZoomUi(currentRatio: Float? = camera?.cameraInfo?.zoomState?.value?.zoomRatio) {
-        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
-        binding.btnZoomWide.visibility =
-            if (zoomState.minZoomRatio < 0.9f) View.VISIBLE else View.GONE
-        val ratio = currentRatio ?: zoomState.zoomRatio
-        binding.btnZoomWide.isSelected =
-            zoomState.minZoomRatio < 0.9f && kotlin.math.abs(ratio - zoomState.minZoomRatio) < 0.18f
-        binding.btnZoomOne.isSelected = kotlin.math.abs(ratio - 1f) < 0.25f
-        binding.btnZoomTwo.isSelected = kotlin.math.abs(ratio - 2f) < 0.35f
-    }
     /**
      *  Detecting the most suitable aspect ratio for current dimensions
      *
