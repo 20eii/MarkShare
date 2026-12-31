@@ -1,7 +1,5 @@
 package com.markshare.fragments
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
@@ -56,7 +54,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
     private var preview: Preview? = null
     private var cameraProvider: ProcessCameraProvider? = null
-    private var camera: Camera? = null
     private var imageCapture: ImageCapture? = null
     private var imageAnalyzer: ImageAnalysis? = null
 
@@ -129,22 +126,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             })
 
             btnTakePicture.setOnClickListener { takePicture() }
-            btnModePhoto.setOnClickListener { }
-            btnModeMore.setOnClickListener {
-                CameraModeSheet.show(this@CameraFragment, "photo") { mode ->
-                    if (mode == "video") Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
-                }
-            }
-            btnSettings.setOnClickListener {
-                startActivity(android.content.Intent(requireContext(), com.markshare.CameraSettingsActivity::class.java))
-            }
-            btnQuickSettings.setOnClickListener { showQuickSettings() }
-            btnModeVideo.setOnClickListener {
-                Navigation.findNavController(view).navigate(R.id.action_camera_to_video)
-            }
-            btnZoomWide.setOnClickListener { setZoomRatio(0.6f) }
-            btnZoomOne.setOnClickListener { setZoomRatio(1f) }
-            btnZoomTwo.setOnClickListener { setZoomRatio(2f) }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             btnTimer.setOnClickListener { selectTimer() }
@@ -174,22 +155,11 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (view != null) {
-            hasGrid = prefs.getBoolean(KEY_GRID, false)
-            hasHdr = prefs.getBoolean(KEY_HDR, false)
-            initViews()
-            if (cameraProvider != null) startCamera()
-        }
-    }
-
     /**
      * Create some initial states
      * */
     private fun initViews() {
         binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
-        binding.btnHdr.setImageResource(if (hasHdr) R.drawable.ic_hdr_on else R.drawable.ic_hdr_off)
         binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
         adjustInsets()
     }
@@ -200,28 +170,23 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun adjustInsets() {
         activity?.window?.fitSystemWindows()
         binding.btnTakePicture.onWindowInsets { view, windowInsets ->
-            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.bottomMargin = systemBars.bottom
+                view.bottomMargin =
+                    windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             } else {
-                view.endMargin = max(systemBars.left, systemBars.right)
+                view.endMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).right
             }
         }
         binding.btnTimer.onWindowInsets { view, windowInsets ->
-            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.topMargin = systemBars.top
-            } else {
-                view.startMargin = max(systemBars.left, systemBars.right)
-            }
+            view.topMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
         }
         binding.llTimerOptions.onWindowInsets { view, windowInsets ->
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
                 view.topPadding =
                     windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
             } else {
-                val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-                view.startPadding = max(systemBars.left, systemBars.right)
+                view.startPadding =
+                    windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).left
             }
         }
         binding.llFlashOptions.onWindowInsets { view, windowInsets ->
@@ -477,8 +442,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                 imageCapture, // image capture use case
                 imageAnalyzer, // image analyzer use case
             ).run {
-                camera = this
-                updateZoomUi()
                 // Init camera exposure control
                 cameraInfo.exposureState.run {
                     val lower = exposureCompensationRange.lower
@@ -504,84 +467,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         }
     }
 
-    private fun showQuickSettings() {
-        val dialog = BottomSheetDialog(requireContext())
-        val root = android.widget.LinearLayout(requireContext()).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(28))
-            setBackgroundColor(android.graphics.Color.rgb(18, 18, 18))
-        }
-        root.addView(android.widget.TextView(requireContext()).apply {
-            text = "Pengaturan cepat"
-            textSize = 18f
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 0, 0, dp(16))
-        })
-        val row = android.widget.HorizontalScrollView(requireContext()).apply {
-            isHorizontalScrollBarEnabled = false
-        }
-        val items = android.widget.LinearLayout(requireContext()).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
-        }
-        fun addItem(title: String, subtitle: String, action: () -> Unit) {
-            val tile = android.widget.LinearLayout(requireContext()).apply {
-                orientation = android.widget.LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(android.graphics.Color.rgb(42, 42, 42))
-                    cornerRadius = dp(16).toFloat()
-                }
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                setOnClickListener { dialog.dismiss(); action() }
-            }
-            tile.addView(android.widget.TextView(requireContext()).apply {
-                text = title
-                textSize = 14f
-                setTextColor(android.graphics.Color.WHITE)
-                gravity = android.view.Gravity.CENTER
-            })
-            tile.addView(android.widget.TextView(requireContext()).apply {
-                text = subtitle
-                textSize = 11f
-                setTextColor(android.graphics.Color.LTGRAY)
-                gravity = android.view.Gravity.CENTER
-                setPadding(0, dp(5), 0, 0)
-            })
-            val params = android.widget.LinearLayout.LayoutParams(dp(104), dp(82))
-            params.marginEnd = dp(8)
-            items.addView(tile, params)
-        }
-        addItem("Timer", "Off / 3 / 10 dtk") { binding.btnTimer.performClick() }
-        addItem("Flash", "Off / Auto / On") { binding.btnFlash.performClick() }
-        addItem("Garis kisi", if (hasGrid) "Aktif" else "Nonaktif") { binding.btnGrid.performClick() }
-        addItem("HDR", if (hasHdr) "Aktif" else "Nonaktif") { binding.btnHdr.performClick() }
-        addItem("Exposure", "Kompensasi") { binding.btnExposure.performClick() }
-        row.addView(items)
-        root.addView(row)
-        dialog.setContentView(root)
-        dialog.show()
-    }
-
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
-
-    private fun setZoomRatio(requestedRatio: Float) {
-        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
-        val ratio = requestedRatio.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
-        camera?.cameraControl?.setZoomRatio(ratio)
-        updateZoomUi(ratio)
-    }
-
-    private fun updateZoomUi(currentRatio: Float? = camera?.cameraInfo?.zoomState?.value?.zoomRatio) {
-        val zoomState = camera?.cameraInfo?.zoomState?.value ?: return
-        binding.btnZoomWide.visibility =
-            if (zoomState.minZoomRatio < 0.9f) View.VISIBLE else View.GONE
-        val ratio = currentRatio ?: zoomState.zoomRatio
-        binding.btnZoomWide.isSelected =
-            zoomState.minZoomRatio < 0.9f && kotlin.math.abs(ratio - zoomState.minZoomRatio) < 0.18f
-        binding.btnZoomOne.isSelected = kotlin.math.abs(ratio - 1f) < 0.25f
-        binding.btnZoomTwo.isSelected = kotlin.math.abs(ratio - 2f) < 0.35f
-    }
     /**
      *  Detecting the most suitable aspect ratio for current dimensions
      *
