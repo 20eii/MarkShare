@@ -200,23 +200,28 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun adjustInsets() {
         activity?.window?.fitSystemWindows()
         binding.btnTakePicture.onWindowInsets { view, windowInsets ->
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                view.bottomMargin =
-                    windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                view.bottomMargin = systemBars.bottom
             } else {
-                view.endMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).right
+                view.endMargin = max(systemBars.left, systemBars.right)
             }
         }
         binding.btnTimer.onWindowInsets { view, windowInsets ->
-            view.topMargin = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                view.topMargin = systemBars.top
+            } else {
+                view.startMargin = max(systemBars.left, systemBars.right)
+            }
         }
         binding.llTimerOptions.onWindowInsets { view, windowInsets ->
             if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
                 view.topPadding =
                     windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
             } else {
-                view.startPadding =
-                    windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).left
+                val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.startPadding = max(systemBars.left, systemBars.right)
             }
         }
         binding.llFlashOptions.onWindowInsets { view, windowInsets ->
