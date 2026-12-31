@@ -88,10 +88,12 @@
         android:scaleType="centerInside"
         android:src="@drawable/ic_timer_off"
         app:layout_constraintEnd_toStartOf="@+id/btnGrid"
-        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        android:layout_marginEnd="2dp" />
 
     <ImageButton
         android:id="@+id/btnGrid"
@@ -106,7 +108,9 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/btnTimer"
         app:layout_constraintTop_toTopOf="@id/btnTimer"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp" />
 
     <ImageButton
         android:id="@+id/btnFlash"
@@ -121,7 +125,9 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/btnGrid"
         app:layout_constraintTop_toTopOf="@id/btnGrid"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp" />
 
     <ImageButton
         android:id="@+id/btnHdr"
@@ -136,7 +142,9 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/btnFlash"
         app:layout_constraintTop_toTopOf="@id/btnFlash"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp" />
 
     <ImageButton
         android:id="@+id/btnExposure"
@@ -151,7 +159,8 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/btnHdr"
         app:layout_constraintTop_toTopOf="@id/btnFlash"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription"
+        android:layout_marginStart="2dp" />
 
     <View
         android:id="@+id/gridVertical1"
