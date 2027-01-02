@@ -128,6 +128,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnTakePicture.setOnClickListener { takePicture() }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
+            quickControlsToggle.setOnClickListener { toggleQuickControls() }
+            quickControlsClose.setOnClickListener { closeQuickControls() }
             btnTimer.setOnClickListener { selectTimer() }
             btnGrid.setOnClickListener { toggleGrid() }
             btnFlash.setOnClickListener { selectFlash() }
@@ -226,6 +228,32 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun openPreview() {
         if (getMedia().isEmpty()) return
         view?.let { Navigation.findNavController(it).navigate(R.id.action_camera_to_preview) }
+    }
+
+    private fun toggleQuickControls() {
+        if (binding.quickControlsPanel.visibility == View.VISIBLE) {
+            closeQuickControls()
+        } else {
+            binding.quickControlsPanel.apply {
+                alpha = 0f
+                scaleY = 0.94f
+                visibility = View.VISIBLE
+                animate().alpha(1f).scaleY(1f).setDuration(160L).start()
+            }
+        }
+    }
+
+    private fun closeQuickControls() {
+        binding.quickControlsPanel.animate()
+            .alpha(0f)
+            .scaleY(0.96f)
+            .setDuration(120L)
+            .withEndAction {
+                binding.quickControlsPanel.visibility = View.GONE
+                binding.quickControlsPanel.alpha = 1f
+                binding.quickControlsPanel.scaleY = 1f
+            }
+            .start()
     }
 
     /**
@@ -576,6 +604,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     override fun onBackPressed() = when {
+        binding.quickControlsPanel.visibility == View.VISIBLE -> closeQuickControls()
         binding.llTimerOptions.visibility == View.VISIBLE -> binding.llTimerOptions.circularClose(binding.btnTimer)
         binding.llFlashOptions.visibility == View.VISIBLE -> binding.llFlashOptions.circularClose(binding.btnFlash)
         else -> requireActivity().finish()
