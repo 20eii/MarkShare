@@ -281,7 +281,11 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         }
     }
 
-    private fun closeQuickControls() {\n        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE\n        binding.quickControlsPanel.quickMainList.visibility = View.VISIBLE\n        binding.quickControlsPanel.quickMainList.alpha = 1f\n        binding.quickControlsPanel.quickMainList.scaleX = 1f
+    private fun closeQuickControls() {
+        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
+        binding.quickControlsPanel.quickMainList.visibility = View.VISIBLE
+        binding.quickControlsPanel.quickMainList.alpha = 1f
+        binding.quickControlsPanel.quickMainList.scaleX = 1f
         binding.quickControlsToggle.animate().rotation(0f).setDuration(140L).start()
         binding.quickControlsPanel.root.animate()
             .alpha(0f)
