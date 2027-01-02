@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/bg_quick_controls"
+    android:elevation="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Quick controls"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/quickControlsClose"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Close quick controls"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="×"
+            android:textColor="@android:color/white"
+            android:textSize="28sp" />
+    </LinearLayout>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="4"
+        android:rowCount="3"
+        android:useDefaultMargins="true">
+
+        <TextView android:id="@+id/quickSettings" style="@style/QuickControlItem" android:text="⚙
+Settings" />
+        <TextView android:id="@+id/quickFlash" style="@style/QuickControlItem" android:text="ϟ
+Flash" />
+        <TextView android:id="@+id/quickTimer" style="@style/QuickControlItem" android:text="◷
+Timer" />
+        <TextView android:id="@+id/quickRatio" style="@style/QuickControlItem" android:text="▣
+Ratio" />
+        <TextView android:id="@+id/quickResolution" style="@style/QuickControlItem" android:text="▤
+Resolution" />
+        <TextView android:id="@+id/quickMotionPhoto" style="@style/QuickControlItem" android:text="◉
+Motion photo" />
+        <TextView android:id="@+id/quickExposure" style="@style/QuickControlItem" android:text="±
+Exposure" />
+        <TextView android:id="@+id/quickFilters" style="@style/QuickControlItem" android:text="✧
+Filters" />
+        <TextView android:id="@+id/quickFaceEffects" style="@style/QuickControlItem" android:text="☺
+Face effects" />
+        <TextView android:id="@+id/quickGrid" style="@style/QuickControlItem" android:text="▦
+Grid" />
+        <TextView android:id="@+id/quickHdr" style="@style/QuickControlItem" android:text="HDR
+HDR" />
+    </GridLayout>
+</LinearLayout>
