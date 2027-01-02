@@ -1,5 +1,6 @@
 package com.markshare.fragments
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
@@ -15,6 +16,7 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.view.GestureDetector
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.camera.core.*
 import androidx.camera.core.ImageCapture.*
@@ -61,6 +63,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     override val binding: FragmentCameraBinding by lazy { FragmentCameraBinding.inflate(layoutInflater) }
 
     private var displayId = -1
+    private var quickControlsExpanded = false
+    private var quickPillSizeAnimator: ValueAnimator? = null
 
     // Selector showing which camera is selected (front or back)
     private var lensFacing = CameraSelector.DEFAULT_BACK_CAMERA
@@ -128,7 +132,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnTakePicture.setOnClickListener { takePicture() }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
-            quickControlsToggle.setOnClickListener { toggleQuickControls() }
+            quickControlsPanel.quickControlsToggle.setOnClickListener { toggleQuickControls() }
             quickControlsPanel.quickRatio.setOnClickListener { openQuickRatio() }
             quickControlsPanel.quickRatioFourThree.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioSixteenNine.setOnClickListener { closeQuickSubmenu() }
@@ -189,6 +193,9 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     private fun initViews() {
+        quickControlsExpanded = false
+        binding.quickControlsPanel.quickContentHost.visibility = View.GONE
+        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
         binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
         binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
@@ -259,67 +266,156 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         view?.let { Navigation.findNavController(it).navigate(R.id.action_camera_to_preview) }
     }
 
-    private fun openQuickRatio() {
-        binding.quickControlsPanel.quickMainList.animate().alpha(0f).scaleX(0.94f)
-            .setDuration(100L).withEndAction {
-                binding.quickControlsPanel.quickMainList.visibility = View.GONE
-                binding.quickControlsPanel.quickSubTitle.text = "Ratio"
-                binding.quickControlsPanel.quickSubPanel.apply {
-                    visibility = View.VISIBLE
-                    alpha = 0f
-                    scaleX = 0.92f
-                    animate().alpha(1f).scaleX(1f).setDuration(180L).start()
-                }
-            }.start()
-    }
+    private fun quickDp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
-    private fun closeQuickSubmenu() {
-        binding.quickControlsPanel.quickSubPanel.animate().alpha(0f).scaleX(0.94f)
-            .setDuration(110L).withEndAction {
-                binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
-                binding.quickControlsPanel.quickSubPanel.alpha = 0f
-                binding.quickControlsPanel.quickSubPanel.scaleX = 0.92f
-                binding.quickControlsPanel.quickMainList.apply {
-                    visibility = View.VISIBLE
-                    alpha = 0f
-                    scaleX = 0.96f
-                    animate().alpha(1f).scaleX(1f).setDuration(160L).start()
-                }
-            }.start()
-    }
-
-    private fun toggleQuickControls() {
-        if (binding.quickControlsPanel.root.visibility == View.VISIBLE) {
-            closeQuickControls()
+    private fun animateQuickPillSize(expanded: Boolean, onEnd: (() -> Unit)? = null) {
+        val pill = binding.quickControlsPanel.root
+        val params = pill.layoutParams
+        val startWidth = params.width.takeIf { it > 0 } ?: pill.width
+        val startHeight = params.height.takeIf { it > 0 } ?: pill.height
+        val targetWidth = if (expanded) {
+            (pill.right - quickDp(8)).coerceAtLeast(quickDp(48))
         } else {
-            binding.quickControlsPanel.root.apply {
-                pivotX = width.toFloat()
-                alpha = 0f
-                scaleX = 0.86f
-                scaleY = 0.94f
-                visibility = View.VISIBLE
-                animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(190L).start()
+            quickDp(48)
+        }
+        val targetHeight = if (expanded) quickDp(60) else quickDp(48)
+
+        quickPillSizeAnimator?.cancel()
+        quickPillSizeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (expanded) 280L else 220L
+            interpolator = DecelerateInterpolator(1.5f)
+            addUpdateListener { animator ->
+                val fraction = animator.animatedValue as Float
+                params.width = (startWidth + (targetWidth - startWidth) * fraction).toInt()
+                params.height = (startHeight + (targetHeight - startHeight) * fraction).toInt()
+                pill.layoutParams = params
             }
-            binding.quickControlsToggle.animate().rotation(90f).setDuration(190L).start()
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    params.width = targetWidth
+                    params.height = targetHeight
+                    pill.layoutParams = params
+                    onEnd?.invoke()
+                }
+            })
+            start()
         }
     }
 
-    private fun closeQuickControls() {
-        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
-        binding.quickControlsPanel.quickMainList.visibility = View.VISIBLE
-        binding.quickControlsPanel.quickMainList.alpha = 1f
-        binding.quickControlsPanel.quickMainList.scaleX = 1f
-        binding.quickControlsToggle.animate().rotation(0f).setDuration(140L).start()
-        binding.quickControlsPanel.root.animate()
+    private fun openQuickRatio() {
+        if (!quickControlsExpanded) return
+        val main = binding.quickControlsPanel.quickMainList
+        val submenu = binding.quickControlsPanel.quickSubPanel
+        main.animate().cancel()
+        submenu.animate().cancel()
+        main.animate()
             .alpha(0f)
-            .scaleX(0.9f)
-            .scaleY(0.96f)
-            .setDuration(140L)
+            .translationX(-quickDp(8).toFloat())
+            .setDuration(100L)
             .withEndAction {
-                binding.quickControlsPanel.root.visibility = View.GONE
-                binding.quickControlsPanel.root.alpha = 1f
-                binding.quickControlsPanel.root.scaleX = 1f
-                binding.quickControlsPanel.root.scaleY = 1f
+                main.visibility = View.GONE
+                binding.quickControlsPanel.quickSubTitle.text = "Ratio"
+                submenu.apply {
+                    visibility = View.VISIBLE
+                    alpha = 0f
+                    translationX = quickDp(8).toFloat()
+                    animate()
+                        .alpha(1f)
+                        .translationX(0f)
+                        .setDuration(170L)
+                        .start()
+                }
+            }
+            .start()
+    }
+
+    private fun closeQuickSubmenu() {
+        val main = binding.quickControlsPanel.quickMainList
+        val submenu = binding.quickControlsPanel.quickSubPanel
+        submenu.animate().cancel()
+        main.animate().cancel()
+        submenu.animate()
+            .alpha(0f)
+            .translationX(quickDp(8).toFloat())
+            .setDuration(100L)
+            .withEndAction {
+                submenu.visibility = View.GONE
+                submenu.alpha = 0f
+                submenu.translationX = 0f
+                main.apply {
+                    visibility = View.VISIBLE
+                    alpha = 0f
+                    translationX = -quickDp(8).toFloat()
+                    animate()
+                        .alpha(1f)
+                        .translationX(0f)
+                        .setDuration(170L)
+                        .start()
+                }
+            }
+            .start()
+    }
+
+    private fun toggleQuickControls() {
+        if (quickControlsExpanded) {
+            closeQuickControls()
+        } else {
+            openQuickControls()
+        }
+    }
+
+    private fun openQuickControls() {
+        val panel = binding.quickControlsPanel
+        val host = panel.quickContentHost
+        quickPillSizeAnimator?.cancel()
+        host.animate().cancel()
+        panel.quickSubPanel.animate().cancel()
+        panel.quickMainList.animate().cancel()
+
+        quickControlsExpanded = true
+        panel.quickSubPanel.visibility = View.GONE
+        panel.quickMainList.visibility = View.VISIBLE
+        panel.quickMainList.alpha = 1f
+        panel.quickMainList.translationX = quickDp(8).toFloat()
+        host.visibility = View.VISIBLE
+        host.alpha = 0f
+        host.animate()
+            .alpha(1f)
+            .setStartDelay(55L)
+            .setDuration(210L)
+            .start()
+        panel.quickMainList.animate()
+            .translationX(0f)
+            .setStartDelay(55L)
+            .setDuration(230L)
+            .start()
+        panel.quickControlsToggle.animate().rotation(90f).setDuration(220L).start()
+        animateQuickPillSize(expanded = true)
+    }
+
+    private fun closeQuickControls() {
+        if (!quickControlsExpanded) return
+        quickControlsExpanded = false
+        val panel = binding.quickControlsPanel
+        val host = panel.quickContentHost
+        host.animate().cancel()
+        panel.quickMainList.animate().cancel()
+        panel.quickSubPanel.animate().cancel()
+        panel.quickControlsToggle.animate().rotation(0f).setDuration(180L).start()
+        host.animate()
+            .alpha(0f)
+            .setDuration(105L)
+            .withEndAction {
+                if (!quickControlsExpanded) {
+                    panel.quickSubPanel.visibility = View.GONE
+                    panel.quickMainList.visibility = View.VISIBLE
+                    panel.quickMainList.alpha = 1f
+                    panel.quickMainList.translationX = 0f
+                    host.visibility = View.GONE
+                    host.alpha = 0f
+                    animateQuickPillSize(expanded = false)
+                }
             }
             .start()
     }
@@ -667,13 +763,15 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     override fun onDestroyView() {
+        quickPillSizeAnimator?.cancel()
+        quickPillSizeAnimator = null
         super.onDestroyView()
         displayManager.unregisterDisplayListener(displayListener)
     }
 
     override fun onBackPressed() = when {
         binding.quickControlsPanel.quickSubPanel.visibility == View.VISIBLE -> closeQuickSubmenu()
-        binding.quickControlsPanel.root.visibility == View.VISIBLE -> closeQuickControls()
+        quickControlsExpanded -> closeQuickControls()
         binding.llTimerOptions.visibility == View.VISIBLE -> binding.llTimerOptions.circularClose(binding.btnTimer)
         binding.llFlashOptions.visibility == View.VISIBLE -> binding.llFlashOptions.circularClose(binding.btnFlash)
         else -> requireActivity().finish()

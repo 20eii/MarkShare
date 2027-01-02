@@ -168,25 +168,9 @@
     <include
         android:id="@+id/quickControlsPanel"
         layout="@layout/key_screen_quick_setting"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:visibility="gone"
-        app:layout_constraintEnd_toStartOf="@id/quickControlsToggle"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/quickControlsToggle"
-        app:layout_constraintBottom_toBottomOf="@id/quickControlsToggle" />
-
-    <ImageButton
-        android:id="@+id/quickControlsToggle"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/bg_quick_controls_entry"
-        android:contentDescription="Open quick controls"
-        android:elevation="12dp"
-        android:padding="14dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_quick_controls"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toTopOf="@id/btnRecordVideo" />
 </androidx.constraintlayout.widget.ConstraintLayout>
