@@ -130,6 +130,12 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             quickControlsToggle.setOnClickListener { toggleQuickControls() }
             quickControlsPanel.quickControlsClose.setOnClickListener { closeQuickControls() }
+            quickControlsPanel.quickRatio.setOnClickListener { openQuickRatio() }
+            quickControlsPanel.quickSubBack.setOnClickListener { closeQuickSubmenu() }
+            quickControlsPanel.quickRatioFourThree.setOnClickListener { closeQuickSubmenu() }
+            quickControlsPanel.quickRatioSixteenNine.setOnClickListener { closeQuickSubmenu() }
+            quickControlsPanel.quickRatioOneOne.setOnClickListener { closeQuickSubmenu() }
+            quickControlsPanel.quickRatioFull.setOnClickListener { closeQuickSubmenu() }
             btnTimer.setOnClickListener { selectTimer() }
             btnGrid.setOnClickListener { toggleGrid() }
             btnFlash.setOnClickListener { selectFlash() }
@@ -230,6 +236,35 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         view?.let { Navigation.findNavController(it).navigate(R.id.action_camera_to_preview) }
     }
 
+    private fun openQuickRatio() {
+        binding.quickControlsPanel.quickMainList.animate().alpha(0f).scaleX(0.94f)
+            .setDuration(100L).withEndAction {
+                binding.quickControlsPanel.quickMainList.visibility = View.GONE
+                binding.quickControlsPanel.quickSubTitle.text = "Ratio"
+                binding.quickControlsPanel.quickSubPanel.apply {
+                    visibility = View.VISIBLE
+                    alpha = 0f
+                    scaleX = 0.92f
+                    animate().alpha(1f).scaleX(1f).setDuration(180L).start()
+                }
+            }.start()
+    }
+
+    private fun closeQuickSubmenu() {
+        binding.quickControlsPanel.quickSubPanel.animate().alpha(0f).scaleX(0.94f)
+            .setDuration(110L).withEndAction {
+                binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
+                binding.quickControlsPanel.quickSubPanel.alpha = 0f
+                binding.quickControlsPanel.quickSubPanel.scaleX = 0.92f
+                binding.quickControlsPanel.quickMainList.apply {
+                    visibility = View.VISIBLE
+                    alpha = 0f
+                    scaleX = 0.96f
+                    animate().alpha(1f).scaleX(1f).setDuration(160L).start()
+                }
+            }.start()
+    }
+
     private fun toggleQuickControls() {
         if (binding.quickControlsPanel.root.visibility == View.VISIBLE) {
             closeQuickControls()
@@ -243,7 +278,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         }
     }
 
-    private fun closeQuickControls() {
+    private fun closeQuickControls() {\n        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE\n        binding.quickControlsPanel.quickMainList.visibility = View.VISIBLE\n        binding.quickControlsPanel.quickMainList.alpha = 1f\n        binding.quickControlsPanel.quickMainList.scaleX = 1f
         binding.quickControlsPanel.root.animate()
             .alpha(0f)
             .scaleY(0.96f)
