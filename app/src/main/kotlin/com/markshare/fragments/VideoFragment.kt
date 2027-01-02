@@ -134,7 +134,8 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         selectedQuality = prefs.getInt(KEY_QUALITY, 0).coerceIn(0, 3)
         selectedExposure = prefs.getInt(KEY_EXPOSURE, 0)
         selectedFilter = prefs.getInt(KEY_FILTER, CaptureRequest.CONTROL_EFFECT_MODE_OFF)
-        selectedRecordTimer = prefs.getInt(KEY_TIMER, 0).coerceIn(0, 10)
+        selectedRecordTimer = prefs.getInt(KEY_TIMER, 0).let { if (it == 0 || it == 2 || it == 5 || it == 10) it else 0 }
+        prefs.putInt(KEY_TIMER, selectedRecordTimer)
         initViews()
 
         displayManager.registerDisplayListener(displayListener, null)
