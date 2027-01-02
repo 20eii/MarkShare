@@ -206,6 +206,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
     private fun initViews() {
         quickControlsExpanded = false
+        binding.quickControlsPanel.root.isActivated = false
         binding.quickControlsPanel.quickContentHost.visibility = View.GONE
         binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
@@ -244,8 +245,9 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         val params = pill.layoutParams
         val startWidth = params.width.takeIf { it > 0 } ?: pill.width
         val startHeight = params.height.takeIf { it > 0 } ?: pill.height
+        val parentWidth = (pill.parent as? View)?.width ?: pill.width
         val targetWidth = if (expanded) {
-            (pill.right - quickDp(8)).coerceAtLeast(quickDp(48))
+            (parentWidth - quickDp(20)).coerceAtLeast(quickDp(48))
         } else {
             quickDp(48)
         }
@@ -283,7 +285,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         animator.start()
     }
 
-    private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val action: () -> Unit)
+    private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val iconRes: Int, val badge: String? = null, val action: () -> Unit)
 
     private fun setQuickIcon(item: android.widget.TextView, resource: Int) {
         val icon = ContextCompat.getDrawable(requireContext(), resource) ?: return
@@ -309,6 +311,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         val ratioIcon = when (selectedRatio) {
             "16:9" -> R.drawable.ic_samsung_quick_ratio_16v9
             "1:1" -> R.drawable.ic_samsung_quick_ratio_1v1
+            "Full" -> R.drawable.ic_samsung_quick_ratio_full
             else -> R.drawable.ic_samsung_quick_ratio_4v3
         }
         setQuickIcon(p.quickRatio, ratioIcon)
@@ -336,7 +339,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         if (!quickControlsExpanded) return
         val p = binding.quickControlsPanel
         QuickControlMenu.render(requireContext(), p.quickSubOptions,
-            choices.map { QuickControlChoice(it.label, it.selected, it.enabled) { it.action() } }
+            choices.map { QuickControlChoice(it.label, it.selected, it.enabled, it.iconRes, it.badge) { it.action() } }
         ) {
             Toast.makeText(requireContext(), "Option unavailable in Video mode", Toast.LENGTH_SHORT).show()
         }
@@ -345,7 +348,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         p.quickMainList.animate().alpha(0f).translationX(-quickDp(8).toFloat()).setDuration(100L)
             .withEndAction {
                 p.quickMainList.visibility = View.GONE
-                p.quickSubTitle.text = title
+                p.quickSubPanel.contentDescription = title
                 p.quickSubPanel.visibility = View.VISIBLE
                 p.quickSubPanel.alpha = 0f
                 p.quickSubPanel.translationX = quickDp(8).toFloat()
@@ -354,27 +357,25 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     }
 
     private fun showQuickSettings() = showQuickSubmenu("Settings", listOf(
-        QuickChoice(if (hasGrid) "Grid on" else "Grid off", hasGrid) {
+        QuickChoice(if (hasGrid) "Grid on" else "Grid off", hasGrid, true, if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off) {
             setGridEnabled(!hasGrid)
             closeQuickSubmenu()
         }
     ))
 
     private fun showQuickFlash() = showQuickSubmenu("Flash", listOf(
-        QuickChoice("Off", !isTorchOn) { setTorch(false) },
-        QuickChoice("On", isTorchOn) { setTorch(true) }
+        QuickChoice("Off", !isTorchOn, true, R.drawable.ic_samsung_quick_flash_off) { setTorch(false) },
+        QuickChoice("On", isTorchOn, true, R.drawable.ic_samsung_quick_flash_on) { setTorch(true) }
     ))
 
-    private fun setTorch(enabled: Boolean) {
-        isTorchOn = enabled
-        prefs.putBoolean(KEY_TORCH, enabled)
-        camera?.cameraControl?.enableTorch(enabled)
-        updateQuickIconState()
-        closeQuickSubmenu()
-    }
-
     private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(0, 2, 5, 10).map { seconds ->
-        QuickChoice(if (seconds == 0) "Off" else "$seconds s", selectedRecordTimer == seconds) {
+        val icon = when (seconds) {
+            2 -> R.drawable.ic_samsung_quick_timer_2
+            5 -> R.drawable.ic_samsung_quick_timer_5
+            10 -> R.drawable.ic_samsung_quick_timer_10
+            else -> R.drawable.ic_samsung_quick_timer_off
+        }
+        QuickChoice(if (seconds == 0) "Off" else "$seconds s", selectedRecordTimer == seconds, true, icon) {
             selectedRecordTimer = seconds
             prefs.putInt(KEY_TIMER, seconds)
             updateQuickIconState()
@@ -382,18 +383,24 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         }
     })
 
-    private fun showQuickRatio() = showQuickSubmenu("Ratio", listOf("4:3", "16:9", "1:1", "Full").map { ratio ->
-        QuickChoice(ratio, selectedRatio == ratio) {
-            selectedRatio = ratio
-            prefs.putString(KEY_RATIO, ratio)
-            updateQuickIconState()
-            closeQuickSubmenu()
-            startCamera()
-        }
-    })
+    private fun showQuickRatio() = showQuickSubmenu("Ratio", listOf(
+        QuickChoice("4:3", selectedRatio == "4:3", true, R.drawable.ic_samsung_quick_ratio_4v3) { selectQuickRatio("4:3") },
+        QuickChoice("16:9", selectedRatio == "16:9", true, R.drawable.ic_samsung_quick_ratio_16v9) { selectQuickRatio("16:9") },
+        QuickChoice("1:1", selectedRatio == "1:1", true, R.drawable.ic_samsung_quick_ratio_1v1) { selectQuickRatio("1:1") },
+        QuickChoice("Full", selectedRatio == "Full", true, R.drawable.ic_samsung_quick_ratio_full) { selectQuickRatio("Full") }
+    ))
+
+    private fun selectQuickRatio(ratio: String) {
+        selectedRatio = ratio
+        prefs.putString(KEY_RATIO, ratio)
+        updateQuickIconState()
+        closeQuickSubmenu()
+        startCamera()
+    }
 
     private fun showQuickResolution() = showQuickSubmenu("Resolution", listOf("UHD", "FHD", "HD", "SD").mapIndexed { index, label ->
-        QuickChoice(label, selectedQuality == index) {
+        val icon = if (index <= 1) R.drawable.ic_samsung_quick_resolution_16 else R.drawable.ic_samsung_quick_resolution_12
+        QuickChoice(label, selectedQuality == index, true, icon, label) {
             selectedQuality = index
             prefs.putInt(KEY_QUALITY, index)
             updateQuickIconState()
@@ -405,7 +412,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun showQuickExposure() {
         val state = camera?.cameraInfo?.exposureState
         if (state == null) {
-            showQuickSubmenu("Exposure", listOf(QuickChoice("Unavailable", enabled = false) {}))
+            showQuickSubmenu("Exposure", listOf(QuickChoice("Unavailable", enabled = false, iconRes = R.drawable.ic_samsung_quick_exposure_off) {}))
             return
         }
         val range = state.exposureCompensationRange
@@ -414,7 +421,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         showQuickSubmenu("EV", values.map { index ->
             val ev = index * step
             val amount = "%.1f".format(ev)
-            QuickChoice(if (ev > 0) "+$amount EV" else "$amount EV", selectedExposure == index) {
+            QuickChoice(if (ev > 0) "+$amount EV" else "$amount EV", selectedExposure == index, true, if (selectedExposure == index) R.drawable.ic_samsung_quick_exposure_on else R.drawable.ic_samsung_quick_exposure_off, amount) {
                 selectedExposure = index
                 prefs.putInt(KEY_EXPOSURE, index)
                 camera?.cameraControl?.setExposureCompensationIndex(index)
@@ -448,7 +455,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             "Sepia" to CaptureRequest.CONTROL_EFFECT_MODE_SEPIA,
             "Negative" to CaptureRequest.CONTROL_EFFECT_MODE_NEGATIVE
         ).map { (label, mode) ->
-            QuickChoice(label, selectedFilter == mode, mode == CaptureRequest.CONTROL_EFFECT_MODE_OFF || mode in supported) {
+            QuickChoice(label, selectedFilter == mode, mode == CaptureRequest.CONTROL_EFFECT_MODE_OFF || mode in supported, if (selectedFilter == mode) R.drawable.ic_samsung_quick_filter_on else R.drawable.ic_samsung_quick_filter_off, label.uppercase()) {
                 selectedFilter = mode
                 prefs.putInt(KEY_FILTER, mode)
                 applyQuickFilter()
@@ -459,10 +466,10 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     }
 
     private fun showMotionPhotoInfo() = showQuickSubmenu("Motion photo",
-        listOf(QuickChoice("Available in Photo mode", enabled = false) {}))
+        listOf(QuickChoice("Available in Photo mode", enabled = false, iconRes = R.drawable.ic_samsung_quick_motion_photo_off) {}))
 
     private fun showFaceEffectsInfo() = showQuickSubmenu("Face effects",
-        listOf(QuickChoice("Available in Photo mode", enabled = false) {}))
+        listOf(QuickChoice("Available in Photo mode", enabled = false, iconRes = R.drawable.ic_samsung_quick_face_off) {}))
 
     private fun setGridEnabled(enabled: Boolean) {
         hasGrid = enabled
@@ -516,6 +523,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         panel.quickMainList.animate().cancel()
 
         quickControlsExpanded = true
+        panel.root.isActivated = true
         panel.quickSubPanel.visibility = View.GONE
         panel.quickMainList.visibility = View.VISIBLE
         panel.quickMainList.alpha = 1f
@@ -532,7 +540,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             .setStartDelay(55L)
             .setDuration(230L)
             .start()
-        panel.quickControlsToggle.animate().rotation(90f).setDuration(220L).start()
         animateQuickPillSize(expanded = true)
     }
 
@@ -545,7 +552,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         host.animate().cancel()
         panel.quickMainList.animate().cancel()
         panel.quickSubPanel.animate().cancel()
-        panel.quickControlsToggle.animate().rotation(0f).setDuration(180L).start()
         host.animate()
             .alpha(0f)
             .setDuration(105L)
@@ -557,6 +563,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                     panel.quickMainList.translationX = 0f
                     host.visibility = View.GONE
                     host.alpha = 0f
+                    panel.root.isActivated = false
                     animateQuickPillSize(expanded = false)
                 }
             }

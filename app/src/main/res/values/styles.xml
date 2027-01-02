@@ -1,25 +1,20 @@
 <resources>
-
     <style name="AppTheme" parent="Theme.MaterialComponents.Light.DarkActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="android:navigationBarColor">@color/colorPrimaryDark</item>
     </style>
-
     <style name="AppTheme.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
-
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar" />
-
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.MaterialComponents.Dark" />
-
     <style name="QuickControlItem">
         <item name="android:layout_width">46dp</item>
         <item name="android:layout_height">46dp</item>
-        <item name="android:layout_marginHorizontal">2dp</item>
+        <item name="android:layout_marginHorizontal">1dp</item>
         <item name="android:gravity">center</item>
         <item name="android:drawablePadding">0dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
@@ -29,11 +24,4 @@
         <item name="android:textSize">0sp</item>
         <item name="android:fontFamily">sans</item>
     </style>
-
-    <style name="QuickControlSubOption" parent="QuickControlItem">
-        <item name="android:layout_width">58dp</item>
-        <item name="android:layout_height">46dp</item>
-        <item name="android:textSize">12sp</item>
-    </style>
-
 </resources>

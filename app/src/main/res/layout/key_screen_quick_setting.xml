@@ -5,89 +5,73 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:background="@drawable/bg_quick_controls"
+    android:background="@drawable/bg_samsung_quick_root"
     android:elevation="12dp"
     android:clipChildren="false"
     android:clipToPadding="false">
-
     <FrameLayout
         android:id="@+id/quickContentHost"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="46dp"
         android:layout_weight="1"
-        android:paddingStart="8dp"
+        android:layout_gravity="center_vertical"
+        android:paddingStart="12dp"
         android:visibility="gone"
         android:clipChildren="false"
         android:clipToPadding="false">
-
         <HorizontalScrollView
             android:id="@+id/quickMainList"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="46dp"
+            android:layout_gravity="center_vertical"
             android:fillViewport="false"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="8dp"
+            android:requiresFadingEdge="horizontal"
             android:overScrollMode="never"
-            android:scrollbars="none">
-
+            android:scrollbars="none"
+            android:clipToPadding="false">
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_height="46dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-                <TextView android:id="@+id/quickSettings" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_settings" android:text="Settings" />
-                <TextView android:id="@+id/quickFlash" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_flash_off" android:text="Flash" />
-                <TextView android:id="@+id/quickTimer" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_timer_off" android:text="Timer" />
-                <TextView android:id="@+id/quickRatio" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_ratio_4v3" android:text="Ratio" />
-                <TextView android:id="@+id/quickResolution" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_resolution_16" android:text="Resolution" />
-                <TextView android:id="@+id/quickMotionPhoto" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_motion_photo_off" android:text="Motion photo" />
-                <TextView android:id="@+id/quickExposure" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_exposure_off" android:text="Exposure" />
-                <TextView android:id="@+id/quickFilters" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_filter_off" android:text="Filters" />
-                <TextView android:id="@+id/quickFaceEffects" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_face_off" android:text="Face effects" />
+                <TextView android:id="@+id/quickSettings" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_settings" android:contentDescription="Settings" />
+                <TextView android:id="@+id/quickFlash" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_flash_off" android:contentDescription="Flash" />
+                <TextView android:id="@+id/quickTimer" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_timer_off" android:contentDescription="Timer" />
+                <TextView android:id="@+id/quickRatio" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_ratio_4v3" android:contentDescription="Ratio" />
+                <TextView android:id="@+id/quickResolution" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_resolution_16" android:contentDescription="Resolution" />
+                <TextView android:id="@+id/quickMotionPhoto" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_motion_photo_off" android:contentDescription="Motion photo" />
+                <TextView android:id="@+id/quickExposure" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_exposure_off" android:contentDescription="Exposure" />
+                <TextView android:id="@+id/quickFilters" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_filter_off" android:contentDescription="Filters" />
+                <TextView android:id="@+id/quickFaceEffects" style="@style/QuickControlItem" android:drawableTop="@drawable/ic_samsung_quick_face_off" android:contentDescription="Face effects" />
             </LinearLayout>
         </HorizontalScrollView>
-
-        <LinearLayout
+        <HorizontalScrollView
             android:id="@+id/quickSubPanel"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:layout_height="46dp"
+            android:layout_gravity="center_vertical"
             android:visibility="gone"
-            android:alpha="0">
-
-            <TextView
-                android:id="@+id/quickSubTitle"
-                android:layout_width="54dp"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="Settings"
-                android:textColor="@android:color/white"
-                android:textStyle="bold"
-                android:textSize="12sp" />
-
-            <HorizontalScrollView
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:scrollbars="none"
-                android:overScrollMode="never">
-
-                <LinearLayout
-                    android:id="@+id/quickSubOptions"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-        </LinearLayout>
+            android:alpha="0"
+            android:scrollbars="none"
+            android:overScrollMode="never"
+            android:clipToPadding="false">
+            <LinearLayout
+                android:id="@+id/quickSubOptions"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </FrameLayout>
-
     <ImageButton
         android:id="@+id/quickControlsToggle"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_samsung_quick_entry"
         android:contentDescription="Toggle quick controls"
-        android:padding="14dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_quick_controls" />
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_samsung_quick_entry" />
 </LinearLayout>

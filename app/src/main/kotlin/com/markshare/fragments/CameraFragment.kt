@@ -138,9 +138,11 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         flashMode = prefs.getInt(KEY_FLASH, FLASH_MODE_OFF)
         hasGrid = prefs.getBoolean(KEY_GRID, false)
         hasHdr = prefs.getBoolean(KEY_HDR, false)
-        selectedTimer = CameraTimer.values().getOrElse(prefs.getInt(KEY_TIMER, 0)) { CameraTimer.OFF }
+        selectedTimer = CameraTimer.values().getOrElse(prefs.getInt(KEY_TIMER, 0)) { CameraTimer.OFF }.let { if (it == CameraTimer.S3) CameraTimer.OFF else it }
+        prefs.putInt(KEY_TIMER, selectedTimer.ordinal)
         selectedRatio = prefs.getString(KEY_RATIO, "4:3")
-        selectedResolution = prefs.getInt(KEY_RESOLUTION, 0).coerceIn(0, 2)
+        selectedResolution = prefs.getInt(KEY_RESOLUTION, 0).coerceIn(0, 1)
+        prefs.putInt(KEY_RESOLUTION, selectedResolution)
         motionPhotoEnabled = prefs.getBoolean(KEY_MOTION, false)
         selectedFilter = prefs.getInt(KEY_FILTER, CaptureRequest.CONTROL_EFFECT_MODE_OFF)
         selectedExposure = prefs.getInt(KEY_EXPOSURE, 0)
@@ -160,6 +162,14 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                     displayManager.unregisterDisplayListener(displayListener)
             })
 
+            sliderExposure.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    selectedExposure = value.toInt()
+                    prefs.putInt(KEY_EXPOSURE, selectedExposure)
+                    camera?.cameraControl?.setExposureCompensationIndex(selectedExposure)
+                    updateQuickIconState()
+                }
+            }
             btnTakePicture.setOnClickListener { takePicture() }
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
@@ -227,6 +237,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
     private fun initViews() {
         quickControlsExpanded = false
+        binding.quickControlsPanel.root.isActivated = false
         binding.quickControlsPanel.quickContentHost.visibility = View.GONE
         binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
@@ -311,8 +322,9 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         val params = pill.layoutParams
         val startWidth = params.width.takeIf { it > 0 } ?: pill.width
         val startHeight = params.height.takeIf { it > 0 } ?: pill.height
+        val parentWidth = (pill.parent as? View)?.width ?: pill.width
         val targetWidth = if (expanded) {
-            (pill.right - quickDp(8)).coerceAtLeast(quickDp(48))
+            (parentWidth - quickDp(20)).coerceAtLeast(quickDp(48))
         } else {
             quickDp(48)
         }
@@ -350,7 +362,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         animator.start()
     }
 
-    private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val action: () -> Unit)
+    private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val iconRes: Int, val badge: String? = null, val action: () -> Unit)
 
     private fun setQuickIcon(item: android.widget.TextView, resource: Int) {
         val icon = ContextCompat.getDrawable(requireContext(), resource) ?: return
@@ -384,6 +396,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         val ratioIcon = when (selectedRatio) {
             "16:9" -> R.drawable.ic_samsung_quick_ratio_16v9
             "1:1" -> R.drawable.ic_samsung_quick_ratio_1v1
+            "Full" -> R.drawable.ic_samsung_quick_ratio_full
             else -> R.drawable.ic_samsung_quick_ratio_4v3
         }
         setQuickIcon(p.quickRatio, ratioIcon)
@@ -419,7 +432,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         if (!quickControlsExpanded) return
         val p = binding.quickControlsPanel
         QuickControlMenu.render(requireContext(), p.quickSubOptions,
-            items.map { item -> QuickControlChoice(item.label, item.selected, item.enabled) { item.action() } }
+            items.map { item -> QuickControlChoice(item.label, item.selected, item.enabled, item.iconRes, item.badge) { item.action() } }
         ) {
             Toast.makeText(requireContext(), "Tidak didukung kamera ini", Toast.LENGTH_SHORT).show()
         }
@@ -428,7 +441,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         p.quickMainList.animate().alpha(0f).translationX(-quickDp(8).toFloat()).setDuration(100L)
             .withEndAction {
                 p.quickMainList.visibility = View.GONE
-                p.quickSubTitle.text = title
+                p.quickSubPanel.contentDescription = title
                 p.quickSubPanel.visibility = View.VISIBLE
                 p.quickSubPanel.alpha = 0f
                 p.quickSubPanel.translationX = quickDp(8).toFloat()
@@ -437,16 +450,21 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     private fun showQuickSettings() = showQuickSubmenu("Settings", listOf(
-        QuickChoice(if (hasGrid) "Grid on" else "Grid off", hasGrid) { setGridEnabled(!hasGrid); closeQuickSubmenu() },
-        QuickChoice(if (selectedExtension == ExtensionMode.HDR) "HDR on" else "HDR off", selectedExtension == ExtensionMode.HDR) {
-            setCameraExtension(ExtensionMode.HDR, selectedExtension != ExtensionMode.HDR); closeQuickSubmenu()
+        QuickChoice(if (hasGrid) "Grid on" else "Grid off", hasGrid, true, if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off) {
+            setGridEnabled(!hasGrid)
+            closeQuickSubmenu()
+        },
+        QuickChoice(if (selectedExtension == ExtensionMode.HDR) "HDR on" else "HDR off", selectedExtension == ExtensionMode.HDR, true,
+            if (selectedExtension == ExtensionMode.HDR) R.drawable.ic_hdr_on else R.drawable.ic_hdr_off) {
+            setCameraExtension(ExtensionMode.HDR, selectedExtension != ExtensionMode.HDR)
+            closeQuickSubmenu()
         }
     ))
 
     private fun showQuickFlash() = showQuickSubmenu("Flash", listOf(
-        QuickChoice("Off", flashMode == FLASH_MODE_OFF) { setQuickFlash(FLASH_MODE_OFF) },
-        QuickChoice("Auto", flashMode == FLASH_MODE_AUTO) { setQuickFlash(FLASH_MODE_AUTO) },
-        QuickChoice("On", flashMode == FLASH_MODE_ON) { setQuickFlash(FLASH_MODE_ON) }
+        QuickChoice("Off", flashMode == FLASH_MODE_OFF, true, R.drawable.ic_samsung_quick_flash_off) { setQuickFlash(FLASH_MODE_OFF) },
+        QuickChoice("Auto", flashMode == FLASH_MODE_AUTO, true, R.drawable.ic_samsung_quick_flash_auto) { setQuickFlash(FLASH_MODE_AUTO) },
+        QuickChoice("On", flashMode == FLASH_MODE_ON, true, R.drawable.ic_samsung_quick_flash_on) { setQuickFlash(FLASH_MODE_ON) }
     ))
 
     private fun setQuickFlash(value: Int) {
@@ -458,10 +476,10 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(
-        QuickChoice("Off", selectedTimer == CameraTimer.OFF) { setQuickTimer(CameraTimer.OFF) },
-        QuickChoice("2 s", selectedTimer == CameraTimer.S2) { setQuickTimer(CameraTimer.S2) },
-        QuickChoice("5 s", selectedTimer == CameraTimer.S5) { setQuickTimer(CameraTimer.S5) },
-        QuickChoice("10 s", selectedTimer == CameraTimer.S10) { setQuickTimer(CameraTimer.S10) }
+        QuickChoice("Off", selectedTimer == CameraTimer.OFF, true, R.drawable.ic_samsung_quick_timer_off) { setQuickTimer(CameraTimer.OFF) },
+        QuickChoice("2 s", selectedTimer == CameraTimer.S2, true, R.drawable.ic_samsung_quick_timer_2) { setQuickTimer(CameraTimer.S2) },
+        QuickChoice("5 s", selectedTimer == CameraTimer.S5, true, R.drawable.ic_samsung_quick_timer_5) { setQuickTimer(CameraTimer.S5) },
+        QuickChoice("10 s", selectedTimer == CameraTimer.S10, true, R.drawable.ic_samsung_quick_timer_10) { setQuickTimer(CameraTimer.S10) }
     ))
 
     private fun setQuickTimer(value: CameraTimer) {
@@ -471,20 +489,24 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         closeQuickSubmenu()
     }
 
-    private fun showQuickRatio() = showQuickSubmenu("Ratio", listOf("4:3", "16:9", "1:1", "Full").map { ratio ->
-        QuickChoice(ratio, selectedRatio == ratio) {
-            selectedRatio = ratio
-            prefs.putString(KEY_RATIO, ratio)
-            updateQuickIconState()
-            closeQuickSubmenu()
-            startCamera()
-        }
-    })
+    private fun showQuickRatio() = showQuickSubmenu("Ratio", listOf(
+        QuickChoice("4:3", selectedRatio == "4:3", true, R.drawable.ic_samsung_quick_ratio_4v3) { selectQuickRatio("4:3") },
+        QuickChoice("16:9", selectedRatio == "16:9", true, R.drawable.ic_samsung_quick_ratio_16v9) { selectQuickRatio("16:9") },
+        QuickChoice("1:1", selectedRatio == "1:1", true, R.drawable.ic_samsung_quick_ratio_1v1) { selectQuickRatio("1:1") },
+        QuickChoice("Full", selectedRatio == "Full", true, R.drawable.ic_samsung_quick_ratio_full) { selectQuickRatio("Full") }
+    ))
+
+    private fun selectQuickRatio(ratio: String) {
+        selectedRatio = ratio
+        prefs.putString(KEY_RATIO, ratio)
+        updateQuickIconState()
+        closeQuickSubmenu()
+        startCamera()
+    }
 
     private fun showQuickResolution() = showQuickSubmenu("Resolution", listOf(
-        QuickChoice("Max", selectedResolution == 0) { setPhotoResolution(0) },
-        QuickChoice("12 MP", selectedResolution == 1) { setPhotoResolution(1) },
-        QuickChoice("8 MP", selectedResolution == 2) { setPhotoResolution(2) }
+        QuickChoice("Max", selectedResolution == 0, true, R.drawable.ic_samsung_quick_resolution_16) { setPhotoResolution(0) },
+        QuickChoice("12 MP", selectedResolution == 1, true, R.drawable.ic_samsung_quick_resolution_12) { setPhotoResolution(1) }
     ))
 
     private fun setPhotoResolution(value: Int) {
@@ -496,8 +518,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     private fun showMotionPhoto() = showQuickSubmenu("Motion photo", listOf(
-        QuickChoice("Off", !motionPhotoEnabled) { setMotionPhoto(false) },
-        QuickChoice("On", motionPhotoEnabled) { setMotionPhoto(true) }
+        QuickChoice("Off", !motionPhotoEnabled, true, R.drawable.ic_samsung_quick_motion_photo_off) { setMotionPhoto(false) },
+        QuickChoice("On", motionPhotoEnabled, true, R.drawable.ic_samsung_quick_motion_photo_on) { setMotionPhoto(true) }
     ))
 
     private fun setMotionPhoto(value: Boolean) {
@@ -517,7 +539,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun showQuickExposure() {
         val state = camera?.cameraInfo?.exposureState
         if (state == null) {
-            showQuickSubmenu("Exposure", listOf(QuickChoice("Unavailable", enabled = false) {}))
+            showQuickSubmenu("Exposure", listOf(QuickChoice("Unavailable", enabled = false, iconRes = R.drawable.ic_samsung_quick_exposure_off) {}))
             return
         }
         val range = state.exposureCompensationRange
@@ -526,7 +548,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         showQuickSubmenu("EV", indices.map { index ->
             val ev = index * step
             val amount = "%.1f".format(ev)
-            QuickChoice(if (ev > 0f) "+$amount EV" else "$amount EV", selectedExposure == index) {
+            QuickChoice(if (ev > 0f) "+$amount EV" else "$amount EV", selectedExposure == index, true, if (selectedExposure == index) R.drawable.ic_samsung_quick_exposure_on else R.drawable.ic_samsung_quick_exposure_off, amount) {
                 selectedExposure = index
                 prefs.putInt(KEY_EXPOSURE, index)
                 camera?.cameraControl?.setExposureCompensationIndex(index)
@@ -565,7 +587,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             "Sepia" to CaptureRequest.CONTROL_EFFECT_MODE_SEPIA,
             "Negative" to CaptureRequest.CONTROL_EFFECT_MODE_NEGATIVE
         ).map { (label, mode) ->
-            QuickChoice(label, selectedFilter == mode, mode == CaptureRequest.CONTROL_EFFECT_MODE_OFF || mode in supported) {
+            QuickChoice(label, selectedFilter == mode, mode == CaptureRequest.CONTROL_EFFECT_MODE_OFF || mode in supported, if (selectedFilter == mode) R.drawable.ic_samsung_quick_filter_on else R.drawable.ic_samsung_quick_filter_off, label.uppercase()) {
                 selectedFilter = mode
                 prefs.putInt(KEY_FILTER, mode)
                 applyQuickFilter()
@@ -576,8 +598,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     private fun showFaceEffects() = showQuickSubmenu("Face effects", listOf(
-        QuickChoice("Off", selectedExtension == ExtensionMode.NONE) { setCameraExtension(ExtensionMode.FACE_RETOUCH, false); closeQuickSubmenu() },
-        QuickChoice("Retouch", selectedExtension == ExtensionMode.FACE_RETOUCH) { setCameraExtension(ExtensionMode.FACE_RETOUCH, true); closeQuickSubmenu() }
+        QuickChoice("Off", selectedExtension == ExtensionMode.NONE, true, R.drawable.ic_samsung_quick_face_off) { setCameraExtension(ExtensionMode.FACE_RETOUCH, false); closeQuickSubmenu() },
+        QuickChoice("Retouch", selectedExtension == ExtensionMode.FACE_RETOUCH, true, R.drawable.ic_samsung_quick_face_on) { setCameraExtension(ExtensionMode.FACE_RETOUCH, true); closeQuickSubmenu() }
     ))
 
     private fun setCameraExtension(mode: Int, enabled: Boolean) {
@@ -645,6 +667,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         panel.quickMainList.animate().cancel()
 
         quickControlsExpanded = true
+        panel.root.isActivated = true
         panel.quickSubPanel.visibility = View.GONE
         panel.quickMainList.visibility = View.VISIBLE
         panel.quickMainList.alpha = 1f
@@ -661,7 +684,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             .setStartDelay(55L)
             .setDuration(230L)
             .start()
-        panel.quickControlsToggle.animate().rotation(90f).setDuration(220L).start()
         animateQuickPillSize(expanded = true)
     }
 
@@ -674,7 +696,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         host.animate().cancel()
         panel.quickMainList.animate().cancel()
         panel.quickSubPanel.animate().cancel()
-        panel.quickControlsToggle.animate().rotation(0f).setDuration(180L).start()
         host.animate()
             .alpha(0f)
             .setDuration(105L)
@@ -686,6 +707,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                     panel.quickMainList.translationX = 0f
                     host.visibility = View.GONE
                     host.alpha = 0f
+                    panel.root.isActivated = false
                     animateQuickPillSize(expanded = false)
                 }
             }
@@ -783,7 +805,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             else AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
         val strategy = when (selectedResolution) {
             1 -> ResolutionStrategy(Size(4000, 3000), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
-            2 -> ResolutionStrategy(Size(3264, 2448), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
             else -> ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY
         }
         return ResolutionSelector.Builder().setAspectRatioStrategy(aspect).setResolutionStrategy(strategy).build()
@@ -918,13 +939,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                 valueFrom = range.lower.toFloat()
                 valueTo = range.upper.toFloat()
                 stepSize = 1f
+                selectedExposure = selectedExposure.coerceIn(range.lower, range.upper)
                 value = selectedExposure.toFloat()
-                addOnChangeListener { _, value, _ ->
-                    selectedExposure = value.toInt()
-                    prefs.putInt(KEY_EXPOSURE, selectedExposure)
-                    active.cameraControl.setExposureCompensationIndex(selectedExposure)
-                    updateQuickIconState()
-                }
             }
             applyQuickFilter()
         }
