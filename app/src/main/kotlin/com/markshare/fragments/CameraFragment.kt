@@ -129,9 +129,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             quickControlsToggle.setOnClickListener { toggleQuickControls() }
-            quickControlsPanel.quickControlsClose.setOnClickListener { closeQuickControls() }
             quickControlsPanel.quickRatio.setOnClickListener { openQuickRatio() }
-            quickControlsPanel.quickSubBack.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioFourThree.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioSixteenNine.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioOneOne.setOnClickListener { closeQuickSubmenu() }
