@@ -2,7 +2,7 @@ name: MarkShare Android Debug Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/samsung-quick-controls]
   workflow_dispatch:
 
 permissions:
