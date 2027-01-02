@@ -250,8 +250,8 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             .setDuration(120L)
             .withEndAction {
                 binding.quickControlsPanel.root.visibility = View.GONE
-                binding.quickControlsPanel.alpha = 1f
-                binding.quickControlsPanel.scaleY = 1f
+                binding.quickControlsPanel.root.alpha = 1f
+                binding.quickControlsPanel.root.scaleY = 1f
             }
             .start()
     }
@@ -604,7 +604,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     override fun onBackPressed() = when {
-        binding.quickControlsPanel.visibility == View.VISIBLE -> closeQuickControls()
+        binding.quickControlsPanel.root.visibility == View.VISIBLE -> closeQuickControls()
         binding.llTimerOptions.visibility == View.VISIBLE -> binding.llTimerOptions.circularClose(binding.btnTimer)
         binding.llFlashOptions.visibility == View.VISIBLE -> binding.llFlashOptions.circularClose(binding.btnFlash)
         else -> requireActivity().finish()
