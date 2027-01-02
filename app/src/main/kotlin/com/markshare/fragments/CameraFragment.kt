@@ -954,13 +954,29 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
         try {
             motionRecording?.stop()
             var recordingRef: Recording? = null
-            val clip = useCase.output.prepareRecording(requireContext(), options)
-                .start(requireContext().mainExecutor()) { event ->
-                    if (event is VideoRecordEvent.Finalize) {
-                        if (event.hasError()) Log.w(TAG, "Motion clip error: ${event.error}")
-                        if (motionRecording === recordingRef) motionRecording = null
-                    }
+            val executor = requireContext().mainExecutor()
+            val listener = java.util.function.Consumer<VideoRecordEvent> { event ->
+                if (event is VideoRecordEvent.Finalize) {
+                    if (event.hasError()) Log.w(TAG, "Motion clip error: ${event.error}")
+                    if (motionRecording === recordingRef) motionRecording = null
                 }
+            }
+            val clip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Video.Media.DISPLAY_NAME, name)
+                    put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                    put(MediaStore.Video.Media.RELATIVE_PATH, outputDirectory)
+                }
+                val mediaOptions = MediaStoreOutputOptions.Builder(
+                    requireContext().contentResolver,
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                ).setContentValues(values).build()
+                useCase.output.prepareRecording(requireContext(), mediaOptions).start(executor, listener)
+            } else {
+                File(outputDirectory).mkdirs()
+                val fileOptions = FileOutputOptions.Builder(File(outputDirectory, name)).build()
+                useCase.output.prepareRecording(requireContext(), fileOptions).start(executor, listener)
+            }
             recordingRef = clip
             motionRecording = clip
             motionJob?.cancel()

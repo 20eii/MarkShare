@@ -25,6 +25,7 @@ import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.*
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
 import androidx.camera.video.*
 import androidx.core.animation.doOnCancel
 import androidx.core.content.ContextCompat
@@ -697,11 +698,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             }
     }
 
-    private fun toggleGrid() = setGridEnabled(!hasGrid)
-
-    /**
-     * Turns on or off the grid on the screen
-     * */
     private fun toggleGrid() = setGridEnabled(!hasGrid)
 
     /**
