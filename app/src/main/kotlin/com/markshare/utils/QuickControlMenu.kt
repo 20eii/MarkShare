@@ -71,7 +71,7 @@ object QuickControlMenu {
                     setTextColor(Color.WHITE)
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                     setShadowLayer(2f * density, 0f, density, Color.BLACK)
-                    isImportantForAccessibility = false
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 item.addView(badge)
             }
