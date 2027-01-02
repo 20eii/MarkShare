@@ -78,7 +78,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/btnFlash"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent" android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnTimer"
@@ -92,7 +92,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btnGrid"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription" android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnGrid"
@@ -106,7 +106,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btnFlash"
         app:layout_constraintStart_toStartOf="@id/btnTimer"
         app:layout_constraintTop_toBottomOf="@+id/btnTimer"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription" android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnFlash"
@@ -120,7 +120,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btnHdr"
         app:layout_constraintStart_toStartOf="@id/btnGrid"
         app:layout_constraintTop_toBottomOf="@+id/btnGrid"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription" android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnHdr"
@@ -134,7 +134,7 @@
         app:layout_constraintBottom_toTopOf="@id/btnExposure"
         app:layout_constraintStart_toStartOf="@id/btnFlash"
         app:layout_constraintTop_toBottomOf="@+id/btnFlash"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription" android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnExposure"
@@ -148,7 +148,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@id/btnFlash"
         app:layout_constraintTop_toBottomOf="@+id/btnHdr"
-        tools:ignore="ContentDescription" />
+        tools:ignore="ContentDescription" android:visibility="gone" />
 
     <View
         android:id="@+id/gridVertical1"
@@ -336,4 +336,34 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="0" />
+
+    <include
+        android:id="@+id/quickControlsPanel"
+        layout="@layout/view_quick_controls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/quickControlsToggle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="Open quick controls"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="⠿"
+        android:textColor="@android:color/white"
+        android:textSize="28sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
