@@ -955,7 +955,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             motionRecording?.stop()
             var recordingRef: Recording? = null
             val executor = requireContext().mainExecutor()
-            val listener = java.util.function.Consumer<VideoRecordEvent> { event ->
+            val listener = androidx.core.util.Consumer<VideoRecordEvent> { event ->
                 if (event is VideoRecordEvent.Finalize) {
                     if (event.hasError()) Log.w(TAG, "Motion clip error: ${event.error}")
                     if (motionRecording === recordingRef) motionRecording = null
