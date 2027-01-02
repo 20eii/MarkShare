@@ -185,7 +185,7 @@
         android:padding="14dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_quick_controls"
-        app:layout_constraintEnd_toStartOf="@id/btnTakePicture"
+        app:layout_constraintEnd_toStartOf="@id/btnRecordVideo"
         app:layout_constraintTop_toTopOf="@id/btnTakePicture"
         app:layout_constraintBottom_toBottomOf="@id/btnTakePicture" />
 </androidx.constraintlayout.widget.ConstraintLayout>
