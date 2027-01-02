@@ -353,20 +353,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <ImageButton
         android:id="@+id/quickControlsToggle"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_margin="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:clickable="true"
         android:contentDescription="Open quick controls"
         android:elevation="12dp"
-        android:focusable="true"
-        android:gravity="center"
-        android:text="⠿"
-        android:textColor="@android:color/white"
-        android:textSize="28sp"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_quick_controls"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
