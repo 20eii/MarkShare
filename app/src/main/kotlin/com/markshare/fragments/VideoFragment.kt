@@ -176,7 +176,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     }
 
     private fun toggleQuickControls() {
-        if (binding.quickControlsPanel.root.visibility == View.VISIBLE) {
+        if (binding.quickControlsPanel.root.getVisibility() == View.VISIBLE) {
             closeQuickControls()
         } else {
             binding.quickControlsPanel.root.apply {
@@ -195,8 +195,8 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             .setDuration(120L)
             .withEndAction {
                 binding.quickControlsPanel.root.visibility = View.GONE
-                binding.quickControlsPanel.root.alpha = 1f
-                binding.quickControlsPanel.root.scaleY = 1f
+                binding.quickControlsPanel.root.setAlpha(1f)
+                binding.quickControlsPanel.root.setScaleY(1f)
             }
             .start()
     }
