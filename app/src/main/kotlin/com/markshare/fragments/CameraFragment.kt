@@ -238,6 +238,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun initViews() {
         quickControlsExpanded = false
         binding.quickControlsPanel.root.isActivated = false
+        binding.quickControlsPanel.quickControlsToggle.isSelected = false
         binding.quickControlsPanel.quickContentHost.visibility = View.GONE
         binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
@@ -668,6 +669,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
         quickControlsExpanded = true
         panel.root.isActivated = true
+        panel.quickControlsToggle.isSelected = true
         panel.quickSubPanel.visibility = View.GONE
         panel.quickMainList.visibility = View.VISIBLE
         panel.quickMainList.alpha = 1f
@@ -708,6 +710,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
                     host.visibility = View.GONE
                     host.alpha = 0f
                     panel.root.isActivated = false
+                    panel.quickControlsToggle.isSelected = false
                     animateQuickPillSize(expanded = false)
                 }
             }

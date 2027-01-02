@@ -207,6 +207,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun initViews() {
         quickControlsExpanded = false
         binding.quickControlsPanel.root.isActivated = false
+        binding.quickControlsPanel.quickControlsToggle.isSelected = false
         binding.quickControlsPanel.quickContentHost.visibility = View.GONE
         binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
@@ -524,6 +525,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
         quickControlsExpanded = true
         panel.root.isActivated = true
+        panel.quickControlsToggle.isSelected = true
         panel.quickSubPanel.visibility = View.GONE
         panel.quickMainList.visibility = View.VISIBLE
         panel.quickMainList.alpha = 1f
@@ -564,6 +566,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
                     host.visibility = View.GONE
                     host.alpha = 0f
                     panel.root.isActivated = false
+                    panel.quickControlsToggle.isSelected = false
                     animateQuickPillSize(expanded = false)
                 }
             }

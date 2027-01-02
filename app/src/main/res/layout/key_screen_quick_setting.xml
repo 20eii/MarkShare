@@ -69,7 +69,7 @@
         android:id="@+id/quickControlsToggle"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_samsung_quick_entry"
+        android:background="@drawable/bg_samsung_quick_toggle"
         android:contentDescription="Toggle quick controls"
         android:padding="0dp"
         android:scaleType="fitCenter"
