@@ -352,19 +352,66 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
 
     private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val action: () -> Unit)
 
+    private fun setQuickIcon(item: android.widget.TextView, resource: Int) {
+        val icon = ContextCompat.getDrawable(requireContext(), resource) ?: return
+        icon.setBounds(0, 0, quickDp(40), quickDp(40))
+        item.setCompoundDrawables(null, icon, null, null)
+    }
+
     private fun updateQuickIconState() {
         val p = binding.quickControlsPanel
+        val flashIcon = when (flashMode) {
+            FLASH_MODE_ON -> R.drawable.ic_samsung_quick_flash_on
+            FLASH_MODE_AUTO -> R.drawable.ic_samsung_quick_flash_auto
+            else -> R.drawable.ic_samsung_quick_flash_off
+        }
+        setQuickIcon(p.quickFlash, flashIcon)
         p.quickFlash.contentDescription = "Flash " + when (flashMode) {
             FLASH_MODE_ON -> "On"
             FLASH_MODE_AUTO -> "Auto"
             else -> "Off"
         }
+
+        val timerIcon = when (selectedTimer) {
+            CameraTimer.S2 -> R.drawable.ic_samsung_quick_timer_2
+            CameraTimer.S5 -> R.drawable.ic_samsung_quick_timer_5
+            CameraTimer.S10 -> R.drawable.ic_samsung_quick_timer_10
+            else -> R.drawable.ic_samsung_quick_timer_off
+        }
+        setQuickIcon(p.quickTimer, timerIcon)
         p.quickTimer.contentDescription = "Timer ${selectedTimer.name}"
+
+        val ratioIcon = when (selectedRatio) {
+            "16:9" -> R.drawable.ic_samsung_quick_ratio_16v9
+            "1:1" -> R.drawable.ic_samsung_quick_ratio_1v1
+            else -> R.drawable.ic_samsung_quick_ratio_4v3
+        }
+        setQuickIcon(p.quickRatio, ratioIcon)
         p.quickRatio.contentDescription = "Ratio $selectedRatio"
+
+        setQuickIcon(p.quickResolution,
+            if (selectedResolution == 1) R.drawable.ic_samsung_quick_resolution_12
+            else R.drawable.ic_samsung_quick_resolution_16)
         p.quickResolution.contentDescription = "Resolution preset $selectedResolution"
+
+        setQuickIcon(p.quickMotionPhoto,
+            if (motionPhotoEnabled) R.drawable.ic_samsung_quick_motion_photo_on
+            else R.drawable.ic_samsung_quick_motion_photo_off)
         p.quickMotionPhoto.contentDescription = if (motionPhotoEnabled) "Motion photo on" else "Motion photo off"
+
+        setQuickIcon(p.quickExposure,
+            if (selectedExposure == 0) R.drawable.ic_samsung_quick_exposure_off
+            else R.drawable.ic_samsung_quick_exposure_on)
         p.quickExposure.contentDescription = "Exposure index $selectedExposure"
+
+        setQuickIcon(p.quickFilters,
+            if (selectedFilter == CaptureRequest.CONTROL_EFFECT_MODE_OFF) R.drawable.ic_samsung_quick_filter_off
+            else R.drawable.ic_samsung_quick_filter_on)
         p.quickFilters.contentDescription = if (selectedFilter == CaptureRequest.CONTROL_EFFECT_MODE_OFF) "Filters off" else "Filter active"
+
+        setQuickIcon(p.quickFaceEffects,
+            if (selectedExtension == ExtensionMode.FACE_RETOUCH) R.drawable.ic_samsung_quick_face_on
+            else R.drawable.ic_samsung_quick_face_off)
         p.quickFaceEffects.contentDescription = if (selectedExtension == ExtensionMode.FACE_RETOUCH) "Face retouch on" else "Face retouch off"
     }
 
@@ -413,7 +460,6 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(
         QuickChoice("Off", selectedTimer == CameraTimer.OFF) { setQuickTimer(CameraTimer.OFF) },
         QuickChoice("2 s", selectedTimer == CameraTimer.S2) { setQuickTimer(CameraTimer.S2) },
-        QuickChoice("3 s", selectedTimer == CameraTimer.S3) { setQuickTimer(CameraTimer.S3) },
         QuickChoice("5 s", selectedTimer == CameraTimer.S5) { setQuickTimer(CameraTimer.S5) },
         QuickChoice("10 s", selectedTimer == CameraTimer.S10) { setQuickTimer(CameraTimer.S10) }
     ))
@@ -442,7 +488,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     ))
 
     private fun setPhotoResolution(value: Int) {
-        selectedResolution = value.coerceIn(0, 2)
+        selectedResolution = value.coerceIn(0, 1)
         prefs.putInt(KEY_RESOLUTION, selectedResolution)
         updateQuickIconState()
         closeQuickSubmenu()

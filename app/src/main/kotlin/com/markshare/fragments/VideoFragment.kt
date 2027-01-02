@@ -285,16 +285,51 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
     private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val action: () -> Unit)
 
+    private fun setQuickIcon(item: android.widget.TextView, resource: Int) {
+        val icon = ContextCompat.getDrawable(requireContext(), resource) ?: return
+        icon.setBounds(0, 0, quickDp(40), quickDp(40))
+        item.setCompoundDrawables(null, icon, null, null)
+    }
+
     private fun updateQuickIconState() {
         val p = binding.quickControlsPanel
+        setQuickIcon(p.quickFlash,
+            if (isTorchOn) R.drawable.ic_samsung_quick_flash_on else R.drawable.ic_samsung_quick_flash_off)
         p.quickFlash.contentDescription = if (isTorchOn) "Torch on" else "Torch off"
+
+        val timerIcon = when (selectedRecordTimer) {
+            2 -> R.drawable.ic_samsung_quick_timer_2
+            5 -> R.drawable.ic_samsung_quick_timer_5
+            10 -> R.drawable.ic_samsung_quick_timer_10
+            else -> R.drawable.ic_samsung_quick_timer_off
+        }
+        setQuickIcon(p.quickTimer, timerIcon)
         p.quickTimer.contentDescription = "Record delay $selectedRecordTimer seconds"
+
+        val ratioIcon = when (selectedRatio) {
+            "16:9" -> R.drawable.ic_samsung_quick_ratio_16v9
+            "1:1" -> R.drawable.ic_samsung_quick_ratio_1v1
+            else -> R.drawable.ic_samsung_quick_ratio_4v3
+        }
+        setQuickIcon(p.quickRatio, ratioIcon)
         p.quickRatio.contentDescription = "Ratio $selectedRatio"
+
+        setQuickIcon(p.quickResolution,
+            if (selectedQuality == 0 || selectedQuality == 1) R.drawable.ic_samsung_quick_resolution_16
+            else R.drawable.ic_samsung_quick_resolution_12)
         p.quickResolution.contentDescription = "Video quality preset $selectedQuality"
+        setQuickIcon(p.quickMotionPhoto, R.drawable.ic_samsung_quick_motion_photo_off)
+        setQuickIcon(p.quickExposure,
+            if (selectedExposure == 0) R.drawable.ic_samsung_quick_exposure_off
+            else R.drawable.ic_samsung_quick_exposure_on)
         p.quickExposure.contentDescription = "Exposure index $selectedExposure"
+        setQuickIcon(p.quickFilters,
+            if (selectedFilter == CaptureRequest.CONTROL_EFFECT_MODE_OFF) R.drawable.ic_samsung_quick_filter_off
+            else R.drawable.ic_samsung_quick_filter_on)
         p.quickFilters.contentDescription = if (selectedFilter == CaptureRequest.CONTROL_EFFECT_MODE_OFF) "Filters off" else "Filter active"
-        p.quickMotionPhoto.contentDescription = "Motion Photo is only available in Photo mode"
-        p.quickFaceEffects.contentDescription = "Face effects are only available in Photo mode"
+        setQuickIcon(p.quickFaceEffects, R.drawable.ic_samsung_quick_face_off)
+        p.quickMotionPhoto.contentDescription = "Motion Photo only in Photo mode"
+        p.quickFaceEffects.contentDescription = "Face effects only in Photo mode"
     }
 
     private fun showQuickSubmenu(title: String, choices: List<QuickChoice>) {
@@ -338,7 +373,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         closeQuickSubmenu()
     }
 
-    private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(0, 2, 3, 5, 10).map { seconds ->
+    private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(0, 2, 5, 10).map { seconds ->
         QuickChoice(if (seconds == 0) "Off" else "$seconds s", selectedRecordTimer == seconds) {
             selectedRecordTimer = seconds
             prefs.putInt(KEY_TIMER, seconds)
