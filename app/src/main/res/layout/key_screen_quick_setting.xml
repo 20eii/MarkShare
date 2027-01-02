@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="6dp"
+    android:paddingEnd="4dp"
+    android:background="@drawable/bg_quick_controls"
+    android:elevation="10dp">
+    <HorizontalScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="false"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/quickSettings" style="@style/QuickControlItem" android:text="⚙&#10;Settings" />
+            <TextView android:id="@+id/quickFlash" style="@style/QuickControlItem" android:text="ϟ&#10;Flash" />
+            <TextView android:id="@+id/quickTimer" style="@style/QuickControlItem" android:text="◷&#10;Timer" />
+            <TextView android:id="@+id/quickRatio" style="@style/QuickControlItem" android:text="▣&#10;Ratio" />
+            <TextView android:id="@+id/quickResolution" style="@style/QuickControlItem" android:text="▤&#10;Resolution" />
+            <TextView android:id="@+id/quickMotionPhoto" style="@style/QuickControlItem" android:text="◉&#10;Motion photo" />
+            <TextView android:id="@+id/quickExposure" style="@style/QuickControlItem" android:text="±&#10;Exposure" />
+            <TextView android:id="@+id/quickFilters" style="@style/QuickControlItem" android:text="✧&#10;Filters" />
+            <TextView android:id="@+id/quickFaceEffects" style="@style/QuickControlItem" android:text="☺&#10;Face effects" />
+            <TextView android:id="@+id/quickGrid" style="@style/QuickControlItem" android:text="▦&#10;Grid" />
+            <TextView android:id="@+id/quickHdr" style="@style/QuickControlItem" android:text="HDR&#10;HDR" />
+        </LinearLayout>
+    </HorizontalScrollView>
+    <TextView
+        android:id="@+id/quickControlsClose"
+        android:layout_width="44dp"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="Close quick controls"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="×"
+        android:textColor="@android:color/white"
+        android:textSize="26sp" />
+</LinearLayout>
