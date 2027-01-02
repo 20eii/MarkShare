@@ -129,7 +129,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             quickControlsToggle.setOnClickListener { toggleQuickControls() }
-            quickControlsClose.setOnClickListener { closeQuickControls() }
+            quickControlsPanel.quickControlsClose.setOnClickListener { closeQuickControls() }
             btnGrid.setOnClickListener { toggleGrid() }
             btnFlash.setOnClickListener { toggleFlash() }
 
@@ -176,10 +176,10 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     }
 
     private fun toggleQuickControls() {
-        if (binding.quickControlsPanel.visibility == View.VISIBLE) {
+        if (binding.quickControlsPanel.root.visibility == View.VISIBLE) {
             closeQuickControls()
         } else {
-            binding.quickControlsPanel.apply {
+            binding.quickControlsPanel.root.apply {
                 alpha = 0f
                 scaleY = 0.94f
                 visibility = View.VISIBLE
@@ -189,12 +189,12 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     }
 
     private fun closeQuickControls() {
-        binding.quickControlsPanel.animate()
+        binding.quickControlsPanel.root.animate()
             .alpha(0f)
             .scaleY(0.96f)
             .setDuration(120L)
             .withEndAction {
-                binding.quickControlsPanel.visibility = View.GONE
+                binding.quickControlsPanel.root.visibility = View.GONE
                 binding.quickControlsPanel.alpha = 1f
                 binding.quickControlsPanel.scaleY = 1f
             }
