@@ -177,8 +177,8 @@
 
     <ImageButton
         android:id="@+id/quickControlsToggle"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_quick_controls"
         android:contentDescription="Open quick controls"
         android:elevation="12dp"
@@ -186,6 +186,6 @@
         android:scaleType="centerInside"
         android:src="@drawable/ic_quick_controls"
         app:layout_constraintEnd_toStartOf="@id/btnRecordVideo"
-        app:layout_constraintTop_toTopOf="@id/btnTakePicture"
-        app:layout_constraintBottom_toBottomOf="@id/btnTakePicture" />
+        app:layout_constraintTop_toTopOf="@id/btnRecordVideo"
+        app:layout_constraintBottom_toBottomOf="@id/btnRecordVideo" />
 </androidx.constraintlayout.widget.ConstraintLayout>
