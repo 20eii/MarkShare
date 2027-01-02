@@ -129,9 +129,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             quickControlsToggle.setOnClickListener { toggleQuickControls() }
-            quickControlsPanel.quickControlsClose.setOnClickListener { closeQuickControls() }
             quickControlsPanel.quickRatio.setOnClickListener { openQuickRatio() }
-            quickControlsPanel.quickSubBack.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioFourThree.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioSixteenNine.setOnClickListener { closeQuickSubmenu() }
             quickControlsPanel.quickRatioOneOne.setOnClickListener { closeQuickSubmenu() }
