@@ -37,8 +37,8 @@ object QuickControlMenu {
         choices.forEach { choice ->
             val item = FrameLayout(context).apply {
                 layoutParams = LinearLayout.LayoutParams((46f * density).toInt(), (46f * density).toInt()).also {
-                    it.marginStart = (1f * density).toInt()
-                    it.marginEnd = (1f * density).toInt()
+                    val side = (1f * density).toInt()
+                    it.setMargins(side, 0, side, 0)
                 }
                 isClickable = true
                 isFocusable = true

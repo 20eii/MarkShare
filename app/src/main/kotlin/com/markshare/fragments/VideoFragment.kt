@@ -369,6 +369,14 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         QuickChoice("On", isTorchOn, true, R.drawable.ic_samsung_quick_flash_on) { setTorch(true) }
     ))
 
+    private fun setTorch(enabled: Boolean) {
+        isTorchOn = enabled
+        prefs.putBoolean(KEY_TORCH, enabled)
+        camera?.cameraControl?.enableTorch(enabled)
+        updateQuickIconState()
+        closeQuickSubmenu()
+    }
+
     private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(0, 2, 5, 10).map { seconds ->
         val icon = when (seconds) {
             2 -> R.drawable.ic_samsung_quick_timer_2
