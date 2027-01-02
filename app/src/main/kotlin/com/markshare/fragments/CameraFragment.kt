@@ -270,22 +270,28 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
             closeQuickControls()
         } else {
             binding.quickControlsPanel.root.apply {
+                pivotX = width.toFloat()
                 alpha = 0f
+                scaleX = 0.86f
                 scaleY = 0.94f
                 visibility = View.VISIBLE
-                animate().alpha(1f).scaleY(1f).setDuration(160L).start()
+                animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(190L).start()
             }
+            binding.quickControlsToggle.animate().rotation(90f).setDuration(190L).start()
         }
     }
 
     private fun closeQuickControls() {\n        binding.quickControlsPanel.quickSubPanel.visibility = View.GONE\n        binding.quickControlsPanel.quickMainList.visibility = View.VISIBLE\n        binding.quickControlsPanel.quickMainList.alpha = 1f\n        binding.quickControlsPanel.quickMainList.scaleX = 1f
+        binding.quickControlsToggle.animate().rotation(0f).setDuration(140L).start()
         binding.quickControlsPanel.root.animate()
             .alpha(0f)
+            .scaleX(0.9f)
             .scaleY(0.96f)
-            .setDuration(120L)
+            .setDuration(140L)
             .withEndAction {
                 binding.quickControlsPanel.root.visibility = View.GONE
                 binding.quickControlsPanel.root.alpha = 1f
+                binding.quickControlsPanel.root.scaleX = 1f
                 binding.quickControlsPanel.root.scaleY = 1f
             }
             .start()
@@ -639,6 +645,7 @@ class CameraFragment : BaseFragment<FragmentCameraBinding>(R.layout.fragment_cam
     }
 
     override fun onBackPressed() = when {
+        binding.quickControlsPanel.quickSubPanel.visibility == View.VISIBLE -> closeQuickSubmenu()
         binding.quickControlsPanel.root.visibility == View.VISIBLE -> closeQuickControls()
         binding.llTimerOptions.visibility == View.VISIBLE -> binding.llTimerOptions.circularClose(binding.btnTimer)
         binding.llFlashOptions.visibility == View.VISIBLE -> binding.llFlashOptions.circularClose(binding.btnFlash)
