@@ -168,7 +168,7 @@
         android:id="@+id/quickControlsPanel"
         layout="@layout/key_screen_quick_setting"
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="60dp"
         android:visibility="gone"
         app:layout_constraintEnd_toStartOf="@id/quickControlsToggle"
         app:layout_constraintStart_toStartOf="parent"
