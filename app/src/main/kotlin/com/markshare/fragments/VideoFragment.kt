@@ -157,7 +157,32 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     /**
      * Create some initial states
      * */
+    private fun configureQuickControlIcons() {
+        val iconSize = (40f * resources.displayMetrics.density).toInt()
+        val items = listOf(
+            binding.quickControlsPanel.quickSettings to "Settings",
+            binding.quickControlsPanel.quickFlash to "Flash",
+            binding.quickControlsPanel.quickTimer to "Timer",
+            binding.quickControlsPanel.quickRatio to "Ratio",
+            binding.quickControlsPanel.quickResolution to "Resolution",
+            binding.quickControlsPanel.quickMotionPhoto to "Motion photo",
+            binding.quickControlsPanel.quickExposure to "Exposure",
+            binding.quickControlsPanel.quickFilters to "Filters",
+            binding.quickControlsPanel.quickFaceEffects to "Face effects",
+            binding.quickControlsPanel.quickGrid to "Grid",
+            binding.quickControlsPanel.quickHdr to "HDR"
+        )
+        items.forEach { (item, label) ->
+            val icon = item.compoundDrawables[1] ?: return@forEach
+            icon.setBounds(0, 0, iconSize, iconSize)
+            item.text = ""
+            item.contentDescription = label
+            item.setCompoundDrawables(null, icon, null, null)
+        }
+    }
+
     private fun initViews() {
+        configureQuickControlIcons()
         binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
         binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
 
