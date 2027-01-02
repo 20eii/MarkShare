@@ -195,8 +195,8 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             .setDuration(120L)
             .withEndAction {
                 binding.quickControlsPanel.root.visibility = View.GONE
-                binding.quickControlsPanel.alpha = 1f
-                binding.quickControlsPanel.scaleY = 1f
+                binding.quickControlsPanel.root.alpha = 1f
+                binding.quickControlsPanel.root.scaleY = 1f
             }
             .start()
     }
@@ -421,7 +421,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         }
     }
 
-    override fun onBackPressed() = if (binding.quickControlsPanel.visibility == View.VISIBLE) {
+    override fun onBackPressed() = if (binding.quickControlsPanel.root.visibility == View.VISIBLE) {
         closeQuickControls()
     } else {
         requireActivity().finish()
