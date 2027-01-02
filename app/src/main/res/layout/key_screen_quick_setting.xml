@@ -9,6 +9,7 @@
     android:background="@drawable/bg_quick_controls"
     android:elevation="10dp">
     <HorizontalScrollView
+        android:id="@+id/quickMainList"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
@@ -33,6 +34,58 @@
             <TextView android:id="@+id/quickHdr" style="@style/QuickControlItem" android:text="HDR&#10;HDR" />
         </LinearLayout>
     </HorizontalScrollView>
+    <LinearLayout
+        android:id="@+id/quickSubPanel"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:alpha="0"
+        android:scaleX="0.92">
+
+        <TextView
+            android:id="@+id/quickSubBack"
+            android:layout_width="42dp"
+            android:layout_height="52dp"
+            android:gravity="center"
+            android:text="‹"
+            android:textColor="@android:color/white"
+            android:textSize="28sp"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
+
+        <TextView
+            android:id="@+id/quickSubTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="Ratio"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"
+            android:textSize="13sp"/>
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+            <LinearLayout
+                android:id="@+id/quickSubOptions"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView android:id="@+id/quickRatioFourThree" style="@style/QuickControlItem" android:text="4:3"/>
+                <TextView android:id="@+id/quickRatioSixteenNine" style="@style/QuickControlItem" android:text="16:9"/>
+                <TextView android:id="@+id/quickRatioOneOne" style="@style/QuickControlItem" android:text="1:1"/>
+                <TextView android:id="@+id/quickRatioFull" style="@style/QuickControlItem" android:text="Full"/>
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
     <TextView
         android:id="@+id/quickControlsClose"
         android:layout_width="44dp"
