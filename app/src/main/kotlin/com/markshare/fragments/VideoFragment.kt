@@ -8,16 +8,19 @@ import android.content.Context
 import android.content.res.Configuration
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraMetadata
+import android.hardware.camera2.CaptureRequest
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.util.Log
+import android.util.Rational
 import android.view.GestureDetector
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.*
@@ -37,9 +40,12 @@ import com.markshare.databinding.FragmentVideoBinding
 import com.markshare.utils.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.properties.Delegates
 
 
@@ -80,6 +86,12 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
     // Selector showing is flash enabled or not
     private var isTorchOn = false
+    private var selectedRatio = "4:3"
+    private var selectedQuality = 0
+    private var selectedExposure = 0
+    private var selectedFilter = CaptureRequest.CONTROL_EFFECT_MODE_OFF
+    private var selectedRecordTimer = 0
+    private var recordDelayJob: Job? = null
 
     // Selector showing is recording currently active
     private var isRecording = false
@@ -116,6 +128,12 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         hasGrid = prefs.getBoolean(KEY_GRID, false)
+        isTorchOn = prefs.getBoolean(KEY_TORCH, false)
+        selectedRatio = prefs.getString(KEY_RATIO, "4:3")
+        selectedQuality = prefs.getInt(KEY_QUALITY, 0).coerceIn(0, 3)
+        selectedExposure = prefs.getInt(KEY_EXPOSURE, 0)
+        selectedFilter = prefs.getInt(KEY_FILTER, CaptureRequest.CONTROL_EFFECT_MODE_OFF)
+        selectedRecordTimer = prefs.getInt(KEY_TIMER, 0).coerceIn(0, 10)
         initViews()
 
         displayManager.registerDisplayListener(displayListener, null)
@@ -133,11 +151,15 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             btnGallery.setOnClickListener { openPreview() }
             btnSwitchCamera.setOnClickListener { toggleCamera() }
             quickControlsPanel.quickControlsToggle.setOnClickListener { toggleQuickControls() }
-            quickControlsPanel.quickRatio.setOnClickListener { openQuickRatio() }
-            quickControlsPanel.quickRatioFourThree.setOnClickListener { closeQuickSubmenu() }
-            quickControlsPanel.quickRatioSixteenNine.setOnClickListener { closeQuickSubmenu() }
-            quickControlsPanel.quickRatioOneOne.setOnClickListener { closeQuickSubmenu() }
-            quickControlsPanel.quickRatioFull.setOnClickListener { closeQuickSubmenu() }
+            quickControlsPanel.quickSettings.setOnClickListener { showQuickSettings() }
+            quickControlsPanel.quickFlash.setOnClickListener { showQuickFlash() }
+            quickControlsPanel.quickTimer.setOnClickListener { showQuickTimer() }
+            quickControlsPanel.quickRatio.setOnClickListener { showQuickRatio() }
+            quickControlsPanel.quickResolution.setOnClickListener { showQuickResolution() }
+            quickControlsPanel.quickMotionPhoto.setOnClickListener { showMotionPhotoInfo() }
+            quickControlsPanel.quickExposure.setOnClickListener { showQuickExposure() }
+            quickControlsPanel.quickFilters.setOnClickListener { showQuickFilters() }
+            quickControlsPanel.quickFaceEffects.setOnClickListener { showFaceEffectsInfo() }
             btnGrid.setOnClickListener { toggleGrid() }
             btnFlash.setOnClickListener { toggleFlash() }
 
@@ -160,23 +182,21 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
      * Create some initial states
      * */
     private fun configureQuickControlIcons() {
-        val iconSize = (40f * resources.displayMetrics.density).toInt()
-        val items = listOf(
-            binding.quickControlsPanel.quickSettings to "Settings",
-            binding.quickControlsPanel.quickFlash to "Flash",
-            binding.quickControlsPanel.quickTimer to "Timer",
-            binding.quickControlsPanel.quickRatio to "Ratio",
-            binding.quickControlsPanel.quickResolution to "Resolution",
-            binding.quickControlsPanel.quickMotionPhoto to "Motion photo",
-            binding.quickControlsPanel.quickExposure to "Exposure",
-            binding.quickControlsPanel.quickFilters to "Filters",
-            binding.quickControlsPanel.quickFaceEffects to "Face effects",
-            binding.quickControlsPanel.quickGrid to "Grid",
-            binding.quickControlsPanel.quickHdr to "HDR"
+        val size = quickDp(40)
+        val entries = listOf(
+            Triple(binding.quickControlsPanel.quickSettings, "Settings", R.drawable.ic_samsung_quick_settings),
+            Triple(binding.quickControlsPanel.quickFlash, "Flash", R.drawable.ic_samsung_quick_flash_off),
+            Triple(binding.quickControlsPanel.quickTimer, "Timer", R.drawable.ic_samsung_quick_timer_off),
+            Triple(binding.quickControlsPanel.quickRatio, "Ratio", R.drawable.ic_samsung_quick_ratio_4v3),
+            Triple(binding.quickControlsPanel.quickResolution, "Resolution", R.drawable.ic_samsung_quick_resolution_16),
+            Triple(binding.quickControlsPanel.quickMotionPhoto, "Motion photo", R.drawable.ic_samsung_quick_motion_photo_off),
+            Triple(binding.quickControlsPanel.quickExposure, "Exposure", R.drawable.ic_samsung_quick_exposure_off),
+            Triple(binding.quickControlsPanel.quickFilters, "Filters", R.drawable.ic_samsung_quick_filter_off),
+            Triple(binding.quickControlsPanel.quickFaceEffects, "Face effects", R.drawable.ic_samsung_quick_face_off)
         )
-        items.forEach { (item, label) ->
-            val icon = item.compoundDrawables[1] ?: return@forEach
-            icon.setBounds(0, 0, iconSize, iconSize)
+        entries.forEach { (item, label, resource) ->
+            val icon = ContextCompat.getDrawable(requireContext(), resource) ?: return@forEach
+            icon.setBounds(0, 0, size, size)
             item.text = ""
             item.contentDescription = label
             item.setCompoundDrawables(null, icon, null, null)
@@ -188,6 +208,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         binding.quickControlsPanel.quickContentHost.visibility = View.GONE
         binding.quickControlsPanel.quickSubPanel.visibility = View.GONE
         configureQuickControlIcons()
+        updateQuickIconState()
         binding.btnGrid.setImageResource(if (hasGrid) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
         binding.groupGridLines.visibility = if (hasGrid) View.VISIBLE else View.GONE
 
@@ -261,32 +282,160 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         animator.start()
     }
 
-    private fun openQuickRatio() {
-        if (!quickControlsExpanded) return
-        val main = binding.quickControlsPanel.quickMainList
-        val submenu = binding.quickControlsPanel.quickSubPanel
-        main.animate().cancel()
-        submenu.animate().cancel()
-        main.animate()
-            .alpha(0f)
-            .translationX(-quickDp(8).toFloat())
-            .setDuration(100L)
-            .withEndAction {
-                main.visibility = View.GONE
-                binding.quickControlsPanel.quickSubTitle.text = "Ratio"
-                submenu.apply {
-                    visibility = View.VISIBLE
-                    alpha = 0f
-                    translationX = quickDp(8).toFloat()
-                    animate()
-                        .alpha(1f)
-                        .translationX(0f)
-                        .setDuration(170L)
-                        .start()
-                }
-            }
-            .start()
+    private data class QuickChoice(val label: String, val selected: Boolean = false, val enabled: Boolean = true, val action: () -> Unit)
+
+    private fun updateQuickIconState() {
+        val p = binding.quickControlsPanel
+        p.quickFlash.contentDescription = if (isTorchOn) "Torch on" else "Torch off"
+        p.quickTimer.contentDescription = "Record delay $selectedRecordTimer seconds"
+        p.quickRatio.contentDescription = "Ratio $selectedRatio"
+        p.quickResolution.contentDescription = "Video quality preset $selectedQuality"
+        p.quickExposure.contentDescription = "Exposure index $selectedExposure"
+        p.quickFilters.contentDescription = if (selectedFilter == CaptureRequest.CONTROL_EFFECT_MODE_OFF) "Filters off" else "Filter active"
+        p.quickMotionPhoto.contentDescription = "Motion Photo is only available in Photo mode"
+        p.quickFaceEffects.contentDescription = "Face effects are only available in Photo mode"
     }
+
+    private fun showQuickSubmenu(title: String, choices: List<QuickChoice>) {
+        if (!quickControlsExpanded) return
+        val p = binding.quickControlsPanel
+        QuickControlMenu.render(requireContext(), p.quickSubOptions,
+            choices.map { QuickControlChoice(it.label, it.selected, it.enabled) { it.action() } }
+        ) {
+            Toast.makeText(requireContext(), "Option unavailable in Video mode", Toast.LENGTH_SHORT).show()
+        }
+        p.quickMainList.animate().cancel()
+        p.quickSubPanel.animate().cancel()
+        p.quickMainList.animate().alpha(0f).translationX(-quickDp(8).toFloat()).setDuration(100L)
+            .withEndAction {
+                p.quickMainList.visibility = View.GONE
+                p.quickSubTitle.text = title
+                p.quickSubPanel.visibility = View.VISIBLE
+                p.quickSubPanel.alpha = 0f
+                p.quickSubPanel.translationX = quickDp(8).toFloat()
+                p.quickSubPanel.animate().alpha(1f).translationX(0f).setDuration(170L).start()
+            }.start()
+    }
+
+    private fun showQuickSettings() = showQuickSubmenu("Settings", listOf(
+        QuickChoice(if (hasGrid) "Grid on" else "Grid off", hasGrid) {
+            setGridEnabled(!hasGrid)
+            closeQuickSubmenu()
+        }
+    ))
+
+    private fun showQuickFlash() = showQuickSubmenu("Flash", listOf(
+        QuickChoice("Off", !isTorchOn) { setTorch(false) },
+        QuickChoice("On", isTorchOn) { setTorch(true) }
+    ))
+
+    private fun setTorch(enabled: Boolean) {
+        isTorchOn = enabled
+        prefs.putBoolean(KEY_TORCH, enabled)
+        camera?.cameraControl?.enableTorch(enabled)
+        updateQuickIconState()
+        closeQuickSubmenu()
+    }
+
+    private fun showQuickTimer() = showQuickSubmenu("Timer", listOf(0, 2, 3, 5, 10).map { seconds ->
+        QuickChoice(if (seconds == 0) "Off" else "$seconds s", selectedRecordTimer == seconds) {
+            selectedRecordTimer = seconds
+            prefs.putInt(KEY_TIMER, seconds)
+            updateQuickIconState()
+            closeQuickSubmenu()
+        }
+    })
+
+    private fun showQuickRatio() = showQuickSubmenu("Ratio", listOf("4:3", "16:9", "1:1", "Full").map { ratio ->
+        QuickChoice(ratio, selectedRatio == ratio) {
+            selectedRatio = ratio
+            prefs.putString(KEY_RATIO, ratio)
+            updateQuickIconState()
+            closeQuickSubmenu()
+            startCamera()
+        }
+    })
+
+    private fun showQuickResolution() = showQuickSubmenu("Resolution", listOf("UHD", "FHD", "HD", "SD").mapIndexed { index, label ->
+        QuickChoice(label, selectedQuality == index) {
+            selectedQuality = index
+            prefs.putInt(KEY_QUALITY, index)
+            updateQuickIconState()
+            closeQuickSubmenu()
+            startCamera()
+        }
+    })
+
+    private fun showQuickExposure() {
+        val state = camera?.cameraInfo?.exposureState
+        if (state == null) {
+            showQuickSubmenu("Exposure", listOf(QuickChoice("Unavailable", enabled = false) {}))
+            return
+        }
+        val range = state.exposureCompensationRange
+        val step = state.exposureCompensationStep.toFloat().takeIf { it > 0f } ?: 1f
+        val values = (-2..2).map { (it / step).roundToInt().coerceIn(range.lower, range.upper) }.distinct()
+        showQuickSubmenu("EV", values.map { index ->
+            val ev = index * step
+            val amount = "%.1f".format(ev)
+            QuickChoice(if (ev > 0) "+$amount EV" else "$amount EV", selectedExposure == index) {
+                selectedExposure = index
+                prefs.putInt(KEY_EXPOSURE, index)
+                camera?.cameraControl?.setExposureCompensationIndex(index)
+                updateQuickIconState()
+                closeQuickSubmenu()
+            }
+        })
+    }
+
+    private fun availableFilterModes(): Set<Int> = try {
+        camera?.let { Camera2CameraInfo.from(it.cameraInfo)
+            .getCameraCharacteristic(CameraCharacteristics.CONTROL_AVAILABLE_EFFECTS)?.toSet() } ?: emptySet()
+    } catch (_: Exception) { emptySet() }
+
+    private fun applyQuickFilter() {
+        val current = camera ?: return
+        if (selectedFilter != CaptureRequest.CONTROL_EFFECT_MODE_OFF && selectedFilter !in availableFilterModes()) return
+        try {
+            Camera2CameraControl.from(current.cameraControl).setCaptureRequestOptions(
+                androidx.camera.camera2.interop.CaptureRequestOptions.Builder()
+                    .setCaptureRequestOption(CaptureRequest.CONTROL_EFFECT_MODE, selectedFilter).build()
+            )
+        } catch (error: Exception) { Log.w(TAG, "Unable to apply video filter", error) }
+    }
+
+    private fun showQuickFilters() {
+        val supported = availableFilterModes()
+        showQuickSubmenu("Filters", listOf(
+            "Off" to CaptureRequest.CONTROL_EFFECT_MODE_OFF,
+            "Mono" to CaptureRequest.CONTROL_EFFECT_MODE_MONO,
+            "Sepia" to CaptureRequest.CONTROL_EFFECT_MODE_SEPIA,
+            "Negative" to CaptureRequest.CONTROL_EFFECT_MODE_NEGATIVE
+        ).map { (label, mode) ->
+            QuickChoice(label, selectedFilter == mode, mode == CaptureRequest.CONTROL_EFFECT_MODE_OFF || mode in supported) {
+                selectedFilter = mode
+                prefs.putInt(KEY_FILTER, mode)
+                applyQuickFilter()
+                updateQuickIconState()
+                closeQuickSubmenu()
+            }
+        })
+    }
+
+    private fun showMotionPhotoInfo() = showQuickSubmenu("Motion photo",
+        listOf(QuickChoice("Available in Photo mode", enabled = false) {}))
+
+    private fun showFaceEffectsInfo() = showQuickSubmenu("Face effects",
+        listOf(QuickChoice("Available in Photo mode", enabled = false) {}))
+
+    private fun setGridEnabled(enabled: Boolean) {
+        hasGrid = enabled
+        prefs.putBoolean(KEY_GRID, enabled)
+        binding.btnGrid.setImageResource(if (enabled) R.drawable.ic_grid_on else R.drawable.ic_grid_off)
+        binding.groupGridLines.visibility = if (enabled) View.VISIBLE else View.GONE
+    }
+
+    private fun openQuickRatio() = showQuickRatio()
 
     private fun closeQuickSubmenu() {
         val main = binding.quickControlsPanel.quickMainList
@@ -400,61 +549,62 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     /**
      * Unbinds all the lifecycles from CameraX, then creates new with new parameters
      * */
+    private fun selectedVideoViewPort(viewFinder: PreviewView, rotation: Int): ViewPort {
+        val ratio = when (selectedRatio) {
+            "16:9" -> Rational(16, 9)
+            "1:1" -> Rational(1, 1)
+            "Full" -> Rational(viewFinder.width.coerceAtLeast(1), viewFinder.height.coerceAtLeast(1))
+            else -> Rational(4, 3)
+        }
+        return ViewPort.Builder(ratio, rotation).setScaleType(ViewPort.FILL_CENTER).build()
+    }
+
     private fun startCamera() {
-        // This is the Texture View where the camera will be rendered
         val viewFinder = binding.viewFinder
-
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(requireContext())
-        cameraProviderFuture.addListener({
-            cameraProvider = cameraProviderFuture.get()
-
-            // The display information
+        val future = ProcessCameraProvider.getInstance(requireContext())
+        future.addListener({
+            val provider = future.get().also { cameraProvider = it }
             val metrics = DisplayMetrics().also { viewFinder.display.getRealMetrics(it) }
-            // The ratio for the output image and preview
-            val aspectRatio = aspectRatio(metrics.widthPixels, metrics.heightPixels)
-            // The display rotation
+            val defaultAspect = aspectRatio(metrics.widthPixels, metrics.heightPixels)
             val rotation = viewFinder.display.rotation
+            preview = Preview.Builder().setTargetAspectRatio(defaultAspect).setTargetRotation(rotation).build()
 
-            val localCameraProvider = cameraProvider
-                ?: throw IllegalStateException("Camera initialization failed.")
-
-            // The Configuration of camera preview
-            preview = Preview.Builder()
-                .setTargetAspectRatio(aspectRatio) // set the camera aspect ratio
-                .setTargetRotation(rotation) // set the camera rotation
-                .build()
-
-            val cameraInfo = localCameraProvider.availableCameraInfos.filter {
-                Camera2CameraInfo
-                    .from(it)
-                    .getCameraCharacteristic(CameraCharacteristics.LENS_FACING) == CameraMetadata.LENS_FACING_BACK
+            val qualities = when (selectedQuality) {
+                1 -> listOf(Quality.FHD, Quality.HD, Quality.SD)
+                2 -> listOf(Quality.HD, Quality.SD)
+                3 -> listOf(Quality.SD)
+                else -> listOf(Quality.UHD, Quality.FHD, Quality.HD, Quality.SD)
             }
-
-            val supportedQualities = QualitySelector.getSupportedQualities(cameraInfo[0])
-            val qualitySelector = QualitySelector.fromOrderedList(
-                listOf(Quality.UHD, Quality.FHD, Quality.HD, Quality.SD),
+            val selector = QualitySelector.fromOrderedList(
+                qualities,
                 FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)
             )
             val recorder = Recorder.Builder()
-                .setExecutor(ContextCompat.getMainExecutor(requireContext())).setQualitySelector(qualitySelector)
+                .setExecutor(ContextCompat.getMainExecutor(requireContext()))
+                .setQualitySelector(selector)
                 .build()
             videoCapture = VideoCapture.withOutput(recorder)
 
-            localCameraProvider.unbindAll() // unbind the use-cases before rebinding them
-
+            val group = UseCaseGroup.Builder()
+                .addUseCase(preview!!)
+                .addUseCase(videoCapture!!)
+                .setViewPort(selectedVideoViewPort(viewFinder, rotation))
+                .build()
+            provider.unbindAll()
             try {
-                // Bind all use cases to the camera with lifecycle
-                camera = localCameraProvider.bindToLifecycle(
-                    viewLifecycleOwner, // current lifecycle owner
-                    lensFacing, // either front or back facing
-                    preview, // camera preview use case
-                    videoCapture, // video capture use case
-                )
-
-                // Attach the viewfinder's surface provider to preview use case
+                camera = provider.bindToLifecycle(viewLifecycleOwner, lensFacing, group)
                 preview?.setSurfaceProvider(viewFinder.surfaceProvider)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to bind use cases", e)
+                camera?.let { active ->
+                    val exposure = active.cameraInfo.exposureState
+                    val range = exposure.exposureCompensationRange
+                    selectedExposure = selectedExposure.coerceIn(range.lower, range.upper)
+                    active.cameraControl.setExposureCompensationIndex(selectedExposure)
+                    applyQuickFilter()
+                    active.cameraControl.enableTorch(isTorchOn)
+                }
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to bind video use cases", error)
+                Toast.makeText(requireContext(), "Video camera could not be bound", Toast.LENGTH_SHORT).show()
             }
         }, ContextCompat.getMainExecutor(requireContext()))
     }
@@ -486,75 +636,78 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     @SuppressLint("MissingPermission")
     private fun recordVideo() {
         if (recording != null) {
+            recordDelayJob?.cancel()
             animateRecord.cancel()
             recording?.stop()
+            return
         }
-        val name = "MarkShare-${System.currentTimeMillis()}.mp4"
-        val contentValues = ContentValues().apply {
+        if (recordDelayJob?.isActive == true) {
+            recordDelayJob?.cancel()
+            recordDelayJob = null
+            Toast.makeText(requireContext(), "Recording cancelled", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (selectedRecordTimer == 0) {
+            startRecordingNow()
+        } else {
+            Toast.makeText(requireContext(), "Recording starts in $selectedRecordTimer seconds", Toast.LENGTH_SHORT).show()
+            recordDelayJob = lifecycleScope.launch {
+                delay(selectedRecordTimer * 1000L)
+                startRecordingNow()
+                recordDelayJob = null
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startRecordingNow() {
+        val name = "MarkShare-" + System.currentTimeMillis() + ".mp4"
+        val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
             put(MediaStore.Video.Media.RELATIVE_PATH, outputDirectory)
         }
-        val mediaStoreOutput = MediaStoreOutputOptions.Builder(
+        val output = MediaStoreOutputOptions.Builder(
             requireContext().contentResolver,
             MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        )
-            .setContentValues(contentValues)
-            .build()
+        ).setContentValues(values).build()
+
         recording = videoCapture?.output
-            ?.prepareRecording(requireContext(), mediaStoreOutput)
+            ?.prepareRecording(requireContext(), output)
             ?.withAudioEnabled()
             ?.start(ContextCompat.getMainExecutor(requireContext())) { event ->
                 when (event) {
                     is VideoRecordEvent.Start -> {
+                        isRecording = true
                         animateRecord.start()
                     }
                     is VideoRecordEvent.Finalize -> {
+                        animateRecord.cancel()
+                        isRecording = false
+                        recording = null
                         if (!event.hasError()) {
-                            val msg = "Video capture succeeded: " +
-                                    "${event.outputResults.outputUri}"
-                            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT)
-                                .show()
-                            Log.d(TAG, msg)
+                            Toast.makeText(requireContext(), "Video saved", Toast.LENGTH_SHORT).show()
                         } else {
-                            recording?.close()
-                            recording = null
-                            Log.e(TAG, "Video capture ends with error: " +
-                                    "${event.error}")
+                            Log.e(TAG, "Video recording failed: " + event.error)
+                            Toast.makeText(requireContext(), "Video recording failed", Toast.LENGTH_SHORT).show()
                         }
                     }
+                    else -> Unit
                 }
             }
-        isRecording = !isRecording
     }
+
+    private fun toggleGrid() = setGridEnabled(!hasGrid)
 
     /**
      * Turns on or off the grid on the screen
      * */
-    private fun toggleGrid() = binding.btnGrid.toggleButton(
-        flag = hasGrid,
-        rotationAngle = 180f,
-        firstIcon = R.drawable.ic_grid_off,
-        secondIcon = R.drawable.ic_grid_on
-    ) { flag ->
-        hasGrid = flag
-        prefs.putBoolean(KEY_GRID, flag)
-        binding.groupGridLines.visibility = if (flag) View.VISIBLE else View.GONE
-    }
+    private fun toggleGrid() = setGridEnabled(!hasGrid)
 
     /**
      * Turns on or off the flashlight
      * */
-    private fun toggleFlash() = binding.btnFlash.toggleButton(
-        flag = flashMode == ImageCapture.FLASH_MODE_ON,
-        rotationAngle = 360f,
-        firstIcon = R.drawable.ic_flash_off,
-        secondIcon = R.drawable.ic_flash_on
-    ) { flag ->
-        isTorchOn = flag
-        flashMode = if (flag) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
-        camera?.cameraControl?.enableTorch(flag)
-    }
+    private fun toggleFlash() = setTorch(!isTorchOn)
 
     override fun onPermissionGranted() {
         // Each time apps is coming to foreground the need permission check is being processed
@@ -606,6 +759,8 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
     override fun onStop() {
         super.onStop()
+        recordDelayJob?.cancel()
+        recordDelayJob = null
         camera?.cameraControl?.enableTorch(false)
     }
 
@@ -613,6 +768,12 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
         private const val TAG = "MarkShare"
 
         const val KEY_GRID = "sPrefGridVideo"
+        const val KEY_TORCH = "quickTorchVideo"
+        const val KEY_RATIO = "quickRatioVideo"
+        const val KEY_QUALITY = "quickVideoQuality"
+        const val KEY_EXPOSURE = "quickExposureVideo"
+        const val KEY_FILTER = "quickFilterVideo"
+        const val KEY_TIMER = "quickRecordDelay"
 
         private const val RATIO_4_3_VALUE = 4.0 / 3.0 // aspect ratio 4x3
         private const val RATIO_16_9_VALUE = 16.0 / 9.0 // aspect ratio 16x9
