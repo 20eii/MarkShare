@@ -216,6 +216,9 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
 
     private fun animateQuickPillSize(expanded: Boolean, onEnd: (() -> Unit)? = null) {
         val pill = binding.quickControlsPanel.root
+        quickPillSizeAnimator?.cancel()
+        quickPillSizeAnimator = null
+
         val params = pill.layoutParams
         val startWidth = params.width.takeIf { it > 0 } ?: pill.width
         val startHeight = params.height.takeIf { it > 0 } ?: pill.height
@@ -225,27 +228,37 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
             quickDp(48)
         }
         val targetHeight = if (expanded) quickDp(60) else quickDp(48)
+        var wasCancelled = false
 
-        quickPillSizeAnimator?.cancel()
-        quickPillSizeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+        val animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = if (expanded) 280L else 220L
             interpolator = DecelerateInterpolator(1.5f)
-            addUpdateListener { animator ->
-                val fraction = animator.animatedValue as Float
+            addUpdateListener { valueAnimator ->
+                val fraction = valueAnimator.animatedValue as Float
                 params.width = (startWidth + (targetWidth - startWidth) * fraction).toInt()
                 params.height = (startHeight + (targetHeight - startHeight) * fraction).toInt()
                 pill.layoutParams = params
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationCancel(animation: android.animation.Animator) {
+                    wasCancelled = true
+                }
+
                 override fun onAnimationEnd(animation: android.animation.Animator) {
-                    params.width = targetWidth
-                    params.height = targetHeight
-                    pill.layoutParams = params
-                    onEnd?.invoke()
+                    if (!wasCancelled && quickPillSizeAnimator === animation) {
+                        params.width = targetWidth
+                        params.height = targetHeight
+                        pill.layoutParams = params
+                        onEnd?.invoke()
+                    }
+                    if (quickPillSizeAnimator === animation) {
+                        quickPillSizeAnimator = null
+                    }
                 }
             })
-            start()
         }
+        quickPillSizeAnimator = animator
+        animator.start()
     }
 
     private fun openQuickRatio() {
@@ -313,7 +326,6 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun openQuickControls() {
         val panel = binding.quickControlsPanel
         val host = panel.quickContentHost
-        quickPillSizeAnimator?.cancel()
         host.animate().cancel()
         panel.quickSubPanel.animate().cancel()
         panel.quickMainList.animate().cancel()
@@ -342,6 +354,7 @@ class VideoFragment : BaseFragment<FragmentVideoBinding>(R.layout.fragment_video
     private fun closeQuickControls() {
         if (!quickControlsExpanded) return
         quickControlsExpanded = false
+        quickPillSizeAnimator?.cancel()
         val panel = binding.quickControlsPanel
         val host = panel.quickContentHost
         host.animate().cancel()
